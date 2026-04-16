@@ -7,16 +7,16 @@ services:
     region: frankfurt
     branch: main
     buildCommand: |
+      pip install -r requirements.txt
       cd backend/src
-      pip install -r ../../requirements.txt
       python manage.py collectstatic --noinput
-    startCommand: cd backend/src && gunicorn core.wsgi:application
+    startCommand: cd backend/src && gunicorn core.wsgi:application --bind 0.0.0.0:$PORT
     envVars:
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DJANGO_DEBUG
         value: false
       - key: DJANGO_ALLOWED_HOSTS
-        value: .onrender.com,geoinzicht-platform.onrender.com
-      - key: EARTH_ENGINE_PROJECT
-        value: geoinzicht-platform-2026
+        value: .onrender.com,geoinzicht-platform.onrender.com,localhost,127.0.0.1
+      - key: PYTHON_VERSION
+        value: 3.11.0
