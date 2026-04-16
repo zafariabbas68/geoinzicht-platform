@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: geoinzicht-platform
+    runtime: python
+    repo: https://github.com/zafariabbas68/GeoInzicht-Platform.git
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: |
+      cd backend/src
+      pip install -r ../../requirements.txt
+      python manage.py collectstatic --noinput
+    startCommand: cd backend/src && gunicorn core.wsgi:application
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: false
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com,geoinzicht-platform.onrender.com
+      - key: EARTH_ENGINE_PROJECT
+        value: geoinzicht-platform-2026
