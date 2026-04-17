@@ -1,23 +1,42 @@
 import ee
 import os
+import json
 import random
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from datetime import datetime, timedelta
 
-# Path to your service account key file
-SERVICE_ACCOUNT_KEY_FILE = os.path.expanduser('~/ee-key.json')
-
 def initialize_ee():
+    """Initialize Earth Engine - tries multiple methods"""
     try:
-        if not os.path.exists(SERVICE_ACCOUNT_KEY_FILE):
-            print(f"❌ Key file not found at: {SERVICE_ACCOUNT_KEY_FILE}")
-            return False
+        # Method 1: Try using the secret file at /etc/secrets/ (Render secret files location)
+        secret_paths = [
+            '/etc/secrets/ee-key.json',  # Render secret files location
+            '/opt/render/ee-key.json',   # Alternative Render location
+            os.path.expanduser('~/ee-key.json'),  # Local development
+        ]
         
-        credentials = ee.ServiceAccountCredentials(None, SERVICE_ACCOUNT_KEY_FILE)
-        ee.Initialize(credentials, project='geoinzicht-platform-2026')
-        print(f"✅ Earth Engine initialized successfully")
-        return True
+        for secret_path in secret_paths:
+            if os.path.exists(secret_path):
+                print(f"Found key file at: {secret_path}")
+                credentials = ee.ServiceAccountCredentials(None, secret_path)
+                ee.Initialize(credentials, project='geoinzicht-platform-2026')
+                print(f"✅ Earth Engine initialized successfully using: {secret_path}")
+                return True
+        
+        # Method 2: Try using GOOGLE_APPLICATION_CREDENTIALS env var
+        creds_path = os.environ.get('GOOGLE_APPLICATION_CREDENTIALS')
+        if creds_path and os.path.exists(creds_path):
+            print(f"Using GOOGLE_APPLICATION_CREDENTIALS: {creds_path}")
+            credentials = ee.ServiceAccountCredentials(None, creds_path)
+            ee.Initialize(credentials, project='geoinzicht-platform-2026')
+            print("✅ Earth Engine initialized using GOOGLE_APPLICATION_CREDENTIALS")
+            return True
+        
+        print("❌ No Earth Engine credentials found in any location")
+        print(f"Checked paths: {secret_paths}")
+        return False
+        
     except Exception as e:
         print(f"❌ Earth Engine error: {e}")
         return False
