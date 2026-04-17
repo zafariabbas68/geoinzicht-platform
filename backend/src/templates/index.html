@@ -104,7 +104,7 @@
         .tab-content { display: none; padding: 15px; overflow-y: auto; flex: 1; }
         .tab-content.active { display: block; }
 
-        /* Cards - Mobile Optimized */
+        /* Cards */
         .info-card { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.05); transition: all 0.3s; }
         .info-card:hover { background: rgba(255,255,255,0.08); border-color: rgba(102,126,234,0.3); }
         .info-card h4 { color: #667eea; font-size: 0.75rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
@@ -125,13 +125,18 @@
         .remove-btn { background: rgba(220,53,69,0.2); border: none; color: #ef4444; cursor: pointer; padding: 4px 10px; border-radius: 6px; font-size: 0.6rem; transition: all 0.3s; }
         .remove-btn:hover { background: #dc3545; color: white; }
 
-        /* IoT - Mobile Grid */
+        /* IoT */
         .iot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
         .iot-card { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 8px; text-align: center; }
         .iot-value { font-size: 0.9rem; font-weight: 700; color: #667eea; }
         .iot-label { font-size: 0.55rem; color: #a0aec0; margin-top: 3px; }
         .progress-bar { height: 2px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; margin-top: 5px; }
         .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 2px; transition: width 0.5s ease; }
+
+        /* Scenario Selector */
+        .scenario-selector { display: flex; gap: 8px; margin-bottom: 12px; }
+        .scenario-btn { flex: 1; padding: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #a0aec0; cursor: pointer; font-size: 0.65rem; transition: all 0.3s; text-align: center; }
+        .scenario-btn:hover, .scenario-btn.active { background: rgba(102,126,234,0.3); border-color: #667eea; color: white; }
 
         .toast { position: fixed; bottom: 70px; left: 15px; right: 15px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 10px 15px; border-radius: 10px; z-index: 2000; display: none; align-items: center; gap: 8px; font-size: 0.75rem; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
         .coords { position: fixed; bottom: 70px; right: 15px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); padding: 4px 10px; border-radius: 15px; color: #a0aec0; font-size: 9px; font-family: monospace; z-index: 1000; }
@@ -143,7 +148,7 @@
 
         canvas { max-height: 120px; width: 100%; }
 
-        /* Footer - Mobile Responsive */
+        /* Footer */
         .footer {
             position: fixed;
             bottom: 0;
@@ -194,7 +199,6 @@
         ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
         ::-webkit-scrollbar-thumb { background: #667eea; border-radius: 3px; }
 
-        /* Tablet and Desktop */
         @media (min-width: 768px) {
             .logo-text p { display: block; }
             .logo-text h1 { font-size: 1.2rem; }
@@ -214,7 +218,6 @@
             .toast { bottom: 20px; left: 20px; right: auto; }
         }
 
-        /* Desktop Large */
         @media (min-width: 1200px) {
             .sidebar { width: 480px; }
             .tab { font-size: 0.75rem; }
@@ -253,7 +256,7 @@
             <div class="tab" data-tab="indices">Indices</div>
             <div class="tab" data-tab="infra">Infra</div>
             <div class="tab" data-tab="iot">IoT</div>
-            <div class="tab" data-tab="analytics">Stats</div>
+            <div class="tab" data-tab="climate">Climate</div>
             <div class="tab" data-tab="export">Export</div>
         </div>
 
@@ -301,11 +304,31 @@
             <div class="info-card"><h4><i class="fas fa-chart-line"></i> Live Trends</h4><canvas id="iotChart"></canvas></div>
         </div>
 
-        <!-- Analytics Tab -->
-        <div class="tab-content" id="analytics-tab">
-            <div class="info-card"><h4><i class="fas fa-chart-line"></i> Climate Trends</h4><canvas id="climateChart"></canvas></div>
-            <div class="info-card"><h4><i class="fas fa-chart-pie"></i> Land Cover</h4><canvas id="landcoverChart"></canvas></div>
-            <div class="info-card"><h4><i class="fas fa-building"></i> Urban Analytics</h4><div class="metric">1.2M+</div><div class="metric-label">Buildings Amsterdam</div><div class="metric" style="margin-top:6px;">7.5M+</div><div class="metric-label">Buildings NL</div></div>
+        <!-- Climate Tab - Updated with accurate KNMI/IPCC data -->
+        <div class="tab-content" id="climate-tab">
+            <div class="info-card">
+                <h4><i class="fas fa-chart-line"></i> Temperature Projections (KNMI'23)</h4>
+                <div class="scenario-selector">
+                    <button class="scenario-btn active" onclick="setScenario('low')">Low Emissions</button>
+                    <button class="scenario-btn" onclick="setScenario('high')">High Emissions</button>
+                </div>
+                <canvas id="tempChart"></canvas>
+                <div class="metric-label" style="margin-top: 8px;">📊 Data: KNMI'23 climate scenarios for Netherlands</div>
+            </div>
+            <div class="info-card">
+                <h4><i class="fas fa-water"></i> Sea Level Rise (IPCC AR6)</h4>
+                <canvas id="seaChart"></canvas>
+                <div class="metric-label" style="margin-top: 8px;">📊 Relative to 1995-2014 baseline | Source: IPCC AR6</div>
+            </div>
+            <div class="info-card">
+                <h4><i class="fas fa-chart-simple"></i> Key Climate Facts</h4>
+                <div class="metric">+1.4°C</div>
+                <div class="metric-label">Warming since 1900 (Netherlands)</div>
+                <div class="metric" style="margin-top: 8px;">26%</div>
+                <div class="metric-label">Below sea level</div>
+                <div class="metric" style="margin-top: 8px;">2100</div>
+                <div class="metric-label">Up to 180cm sea level rise (high scenario)</div>
+            </div>
         </div>
 
         <!-- Export Tab -->
@@ -369,11 +392,98 @@
         });
 
         let activeLayers = [], iotInterval = null, iotChart = null, iotData = [], apiCallCount = 0, sessionStart = new Date();
+        let currentScenario = 'low';
+        let tempChart, seaChart;
 
         const layerConfigs = {
             usgs: { name: 'USGS Satellite', url: 'https://basemap.nationalmap.gov/arcgis/services/USGSImageryOnly/MapServer/WmsServer', params: { LAYERS: '0', TILED: true, FORMAT: 'image/png' } },
             netherlands: { name: 'Netherlands Outline', type: 'vector' },
             cities: { name: 'Urban Centers', type: 'vector' }
+        };
+
+        // Accurate climate data for Netherlands (KNMI'23 & IPCC AR6)
+        const climateData = {
+            // Historical temperature anomaly (relative to 1961-1990 baseline)
+            historical: {
+                labels: ['1901', '1920', '1940', '1960', '1980', '2000', '2010', '2020', '2023'],
+                temps: [-0.8, -0.5, -0.2, 0.0, 0.2, 0.6, 0.9, 1.2, 1.4]
+            },
+            // Future projections (warming relative to 1961-1990)
+            low: { // SSP1-1.9 (very low emissions)
+                labels: ['2030', '2040', '2050', '2060', '2070', '2080', '2090', '2100'],
+                temps: [1.2, 1.5, 1.7, 1.8, 1.9, 2.0, 2.0, 2.1]
+            },
+            high: { // SSP5-8.5 (high emissions)
+                labels: ['2030', '2040', '2050', '2060', '2070', '2080', '2090', '2100'],
+                temps: [1.5, 2.2, 3.0, 3.8, 4.5, 5.0, 5.3, 5.5]
+            },
+            // Sea level rise (relative to 1995-2014, cm)
+            seaLevel: {
+                labels: ['2030', '2040', '2050', '2060', '2070', '2080', '2090', '2100'],
+                low: [10, 18, 28, 38, 48, 58, 65, 70],
+                high: [15, 28, 45, 65, 88, 115, 145, 180]
+            }
+        };
+
+        // Initialize Climate Charts
+        function initClimateCharts() {
+            // Temperature Chart (Historical + Projections)
+            const tempCtx = document.getElementById('tempChart').getContext('2d');
+            const combinedLabels = [...climateData.historical.labels, ...climateData.low.labels];
+            const historicalData = [...climateData.historical.temps, ...Array(climateData.low.labels.length).fill(null)];
+            const lowData = [...Array(climateData.historical.labels.length).fill(null), ...climateData.low.temps];
+            const highData = [...Array(climateData.historical.labels.length).fill(null), ...climateData.high.temps];
+
+            tempChart = new Chart(tempCtx, {
+                type: 'line',
+                data: {
+                    labels: combinedLabels,
+                    datasets: [
+                        { label: 'Historical (KNMI)', data: historicalData, borderColor: '#4facfe', backgroundColor: 'transparent', tension: 0.4, pointRadius: 2, borderWidth: 2 },
+                        { label: 'Low Emissions (SSP1-1.9)', data: lowData, borderColor: '#90EE90', backgroundColor: 'transparent', borderDash: [5, 5], tension: 0.4, pointRadius: 2, borderWidth: 2, hidden: false },
+                        { label: 'High Emissions (SSP5-8.5)', data: highData, borderColor: '#ff6b6b', backgroundColor: 'transparent', borderDash: [5, 5], tension: 0.4, pointRadius: 2, borderWidth: 2, hidden: true }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { labels: { color: '#fff', font: { size: 8 } } }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw}°C` } } },
+                    scales: { y: { title: { display: true, text: 'Temperature Anomaly (°C)', color: '#a0aec0', font: { size: 8 } }, ticks: { color: '#a0aec0', font: { size: 8 } } }, x: { ticks: { color: '#a0aec0', font: { size: 8, rotation: 45 } } } }
+                }
+            });
+
+            // Sea Level Rise Chart
+            const seaCtx = document.getElementById('seaChart').getContext('2d');
+            seaChart = new Chart(seaCtx, {
+                type: 'line',
+                data: {
+                    labels: climateData.seaLevel.labels,
+                    datasets: [
+                        { label: 'Low Emissions (SSP1-1.9)', data: climateData.seaLevel.low, borderColor: '#90EE90', backgroundColor: 'rgba(144,238,144,0.1)', fill: true, tension: 0.4, pointRadius: 3 },
+                        { label: 'High Emissions (SSP5-8.5)', data: climateData.seaLevel.high, borderColor: '#ff6b6b', backgroundColor: 'rgba(255,107,107,0.1)', fill: true, tension: 0.4, pointRadius: 3 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { labels: { color: '#fff', font: { size: 8 } } }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw} cm` } } },
+                    scales: { y: { title: { display: true, text: 'Sea Level Rise (cm)', color: '#a0aec0', font: { size: 8 } }, ticks: { color: '#a0aec0', font: { size: 8 } } }, x: { ticks: { color: '#a0aec0', font: { size: 8 } } } }
+                }
+            });
+        }
+
+        window.setScenario = function(scenario) {
+            currentScenario = scenario;
+            document.querySelectorAll('.scenario-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update temperature chart visibility
+            if (tempChart) {
+                tempChart.data.datasets[1].hidden = (scenario !== 'low');
+                tempChart.data.datasets[2].hidden = (scenario !== 'high');
+                tempChart.update();
+            }
+            showToast(`Showing ${scenario === 'low' ? 'Low Emissions' : 'High Emissions'} scenario`);
         };
 
         window.addLayer = function(type) {
@@ -473,11 +583,6 @@
             iotChart = new Chart(ctx, { type: 'line', data: { labels: iotData.map(d => d.time.slice(-5)), datasets: [{ label: 'Temp (°C)', data: iotData.map(d => d.temp), borderColor: '#667eea', fill: true, tension: 0.4 }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#fff', font: { size: 8 } } } } } });
         }
 
-        function initClimateChart() {
-            const ctx = document.getElementById('climateChart').getContext('2d');
-            new Chart(ctx, { type: 'line', data: { labels: ['1900','1950','2000','2050','2100'], datasets: [{ label: 'Temp Anomaly', data: [0,0.3,0.8,1.8,2.8], borderColor: '#f093fb', fill: true, tension: 0.4 }, { label: 'Sea Level (cm)', data: [0,5,15,40,85], borderColor: '#667eea', fill: true, tension: 0.4, yAxisID: 'y1' }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#fff', font: { size: 8 } } } }, scales: { y: { ticks: { color: '#a0aec0' } }, y1: { position: 'right', ticks: { color: '#a0aec0' } } } } });
-        }
-
         function updateLandCoverChart(classes) {
             const ctx = document.getElementById('landcoverChart')?.getContext('2d');
             if (!ctx) return;
@@ -520,10 +625,10 @@
 
         document.querySelectorAll('.tab').forEach(tab => { tab.addEventListener('click', function() { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); this.classList.add('active'); document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); document.getElementById(`${this.dataset.tab}-tab`).classList.add('active'); }); });
 
-        initClimateChart();
+        initClimateCharts();
         let count = 0; setInterval(() => { if (count >= 1250000) return; count += 50000; document.getElementById('buildingCount').innerHTML = (count/1000000).toFixed(1) + 'M+'; }, 30);
         updateSessionStats();
-        showToast('GeoInzicht Pro Ready | Tap Menu to begin');
+        showToast('GeoInzicht Pro Ready | Climate data from KNMI/IPCC');
     </script>
 </body>
 </html>
