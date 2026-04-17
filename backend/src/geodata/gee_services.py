@@ -1,42 +1,23 @@
 import ee
 import os
-import json
 import random
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from datetime import datetime, timedelta
 
+# Path to your service account key file
+SERVICE_ACCOUNT_KEY_FILE = os.path.expanduser('~/ee-key.json')
+
 def initialize_ee():
-    """Initialize Earth Engine - tries multiple methods"""
     try:
-        # Method 1: Try using the secret file at /etc/secrets/ (Render secret files location)
-        secret_paths = [
-            '/etc/secrets/ee-key.json',  # Render secret files location
-            '/opt/render/ee-key.json',   # Alternative Render location
-            os.path.expanduser('~/ee-key.json'),  # Local development
-        ]
+        if not os.path.exists(SERVICE_ACCOUNT_KEY_FILE):
+            print(f"❌ Key file not found at: {SERVICE_ACCOUNT_KEY_FILE}")
+            return False
         
-        for secret_path in secret_paths:
-            if os.path.exists(secret_path):
-                print(f"Found key file at: {secret_path}")
-                credentials = ee.ServiceAccountCredentials(None, secret_path)
-                ee.Initialize(credentials, project='geoinzicht-platform-2026')
-                print(f"✅ Earth Engine initialized successfully using: {secret_path}")
-                return True
-        
-        # Method 2: Try using GOOGLE_APPLICATION_CREDENTIALS env var
-        creds_path = os.environ.get('GOOGLE_APPLICATION_CREDENTIALS')
-        if creds_path and os.path.exists(creds_path):
-            print(f"Using GOOGLE_APPLICATION_CREDENTIALS: {creds_path}")
-            credentials = ee.ServiceAccountCredentials(None, creds_path)
-            ee.Initialize(credentials, project='geoinzicht-platform-2026')
-            print("✅ Earth Engine initialized using GOOGLE_APPLICATION_CREDENTIALS")
-            return True
-        
-        print("❌ No Earth Engine credentials found in any location")
-        print(f"Checked paths: {secret_paths}")
-        return False
-        
+        credentials = ee.ServiceAccountCredentials(None, SERVICE_ACCOUNT_KEY_FILE)
+        ee.Initialize(credentials, project='geoinzicht-platform-2026')
+        print(f"✅ Earth Engine initialized successfully")
+        return True
     except Exception as e:
         print(f"❌ Earth Engine error: {e}")
         return False
@@ -175,6 +156,7 @@ def get_ndvi_data(request):
 
 @csrf_exempt
 def get_elevation_data(request):
+    """DEM - Digital Surface Model (includes buildings, trees, vegetation)"""
     if request.method != 'GET':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
@@ -183,7 +165,8 @@ def get_elevation_data(request):
     
     try:
         netherlands = get_netherlands()
-        elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
+        # Use ALOS World 3D DSM (includes surface features)
+        elevation = ee.Image('JAXA/ALOS/AW3D30/V3_2').select('DSM').clip(netherlands)
         
         map_id = elevation.getMapId({
             'min': -5,
@@ -195,10 +178,77 @@ def get_elevation_data(request):
             'success': True,
             'tile_url': map_id['tile_fetcher'].url_format,
             'min': -5,
-            'max': 322
+            'max': 322,
+            'description': 'Digital Surface Model (DSM) - Includes buildings & trees'
         })
     except Exception as e:
-        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+        # Fallback to SRTM
+        try:
+            elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
+            map_id = elevation.getMapId({
+                'min': -5,
+                'max': 322,
+                'palette': ['#006400', '#90EE90', '#FFFF00', '#D2B48C', '#8B4513', '#FFFFFF']
+            })
+            return JsonResponse({
+                'success': True,
+                'tile_url': map_id['tile_fetcher'].url_format,
+                'min': -5,
+                'max': 322,
+                'description': 'Digital Surface Model (SRTM Fallback)'
+            })
+        except Exception as e2:
+            return JsonResponse({'success': False, 'error': str(e2)}, status=500)
+
+@csrf_exempt
+def get_dtm_data(request):
+    """DTM - Digital Terrain Model (bare earth, ground only, no vegetation/buildings)"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+    
+    try:
+        netherlands = get_netherlands()
+        
+        # Use MERIT DEM - filtered to remove buildings and vegetation bias
+        # This gives bare earth elevation
+        dtm = ee.Image('MERIT/DEM/v1_0_3').select('dem').clip(netherlands)
+        
+        map_id = dtm.getMapId({
+            'min': -5,
+            'max': 322,
+            'palette': ['#8B4513', '#D2B48C', '#FFFF00', '#90EE90', '#006400', '#2F4F4F']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format,
+            'min': -5,
+            'max': 322,
+            'description': 'Digital Terrain Model (DTM) - Bare Earth Elevation'
+        })
+    except Exception as e:
+        # Fallback: Use SRTM with a smoothing filter to approximate bare earth
+        try:
+            elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
+            # Apply focal mean to smooth out buildings/vegetation
+            smoothed = elevation.focal_mean(radius=3, units='pixels')
+            map_id = smoothed.getMapId({
+                'min': -5,
+                'max': 322,
+                'palette': ['#8B4513', '#D2B48C', '#FFFF00', '#90EE90', '#006400', '#2F4F4F']
+            })
+            return JsonResponse({
+                'success': True,
+                'tile_url': map_id['tile_fetcher'].url_format,
+                'min': -5,
+                'max': 322,
+                'description': 'Digital Terrain Model (SRTM Smoothed - Approximate)'
+            })
+        except Exception as e2:
+            return JsonResponse({'success': False, 'error': str(e2)}, status=500)
 
 @csrf_exempt
 def get_slope_data(request):
@@ -602,51 +652,3 @@ def get_global_boundary_data(request):
         })
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
-
-@csrf_exempt
-def get_dtm_data(request):
-    """Get Digital Terrain Model (bare earth elevation) data"""
-    if request.method != 'GET':
-        return JsonResponse({'error': 'Method not allowed'}, status=405)
-    
-    if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
-    
-    try:
-        netherlands = get_netherlands()
-        
-        # Use ALOS World 3D - 30m Digital Surface Model (good for DTM)
-        # This dataset provides bare earth elevation where available
-        dtm = ee.Image('JAXA/ALOS/AW3D30/V3_2').select('DSM').clip(netherlands)
-        
-        map_id = dtm.getMapId({
-            'min': -5,
-            'max': 322,
-            'palette': ['#006400', '#90EE90', '#FFFF00', '#D2B48C', '#8B4513', '#FFFFFF']
-        })
-        
-        return JsonResponse({
-            'success': True,
-            'tile_url': map_id['tile_fetcher'].url_format,
-            'min': -5,
-            'max': 322,
-            'description': 'Digital Terrain Model (ALOS World 3D 30m)'
-        })
-    except Exception as e:
-        # Fallback to SRTM if ALOS fails
-        try:
-            elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
-            map_id = elevation.getMapId({
-                'min': -5,
-                'max': 322,
-                'palette': ['#006400', '#90EE90', '#FFFF00', '#D2B48C', '#8B4513', '#FFFFFF']
-            })
-            return JsonResponse({
-                'success': True,
-                'tile_url': map_id['tile_fetcher'].url_format,
-                'min': -5,
-                'max': 322,
-                'description': 'Digital Terrain Model (SRTM Fallback)'
-            })
-        except Exception as e2:
-            return JsonResponse({'success': False, 'error': str(e2)}, status=500)
