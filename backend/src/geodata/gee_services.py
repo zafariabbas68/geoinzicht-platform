@@ -1,27 +1,45 @@
 import ee
 import os
+import json
 import random
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from datetime import datetime, timedelta
 
-# Path to your service account key file
-SERVICE_ACCOUNT_KEY_FILE = os.path.expanduser('~/ee-key.json')
-
 def initialize_ee():
+    """Initialize Earth Engine - tries multiple methods"""
     try:
-        if not os.path.exists(SERVICE_ACCOUNT_KEY_FILE):
-            print(f"❌ Key file not found at: {SERVICE_ACCOUNT_KEY_FILE}")
+        # Try multiple possible locations for the key file
+        possible_paths = [
+            '/etc/secrets/ee-key.json',  # Render secret files location
+            '/opt/render/ee-key.json',   # Alternative Render location
+            os.path.expanduser('~/ee-key.json'),  # Local development
+            os.environ.get('GOOGLE_APPLICATION_CREDENTIALS', ''),  # Env var
+        ]
+        
+        key_file = None
+        for path in possible_paths:
+            if path and os.path.exists(path):
+                key_file = path
+                print(f"✅ Found key file at: {key_file}")
+                break
+        
+        if key_file is None:
+            print("❌ No Earth Engine key file found in any location")
+            print(f"Checked paths: {possible_paths}")
             return False
         
-        credentials = ee.ServiceAccountCredentials(None, SERVICE_ACCOUNT_KEY_FILE)
+        # Initialize with the key file
+        credentials = ee.ServiceAccountCredentials(None, key_file)
         ee.Initialize(credentials, project='geoinzicht-platform-2026')
-        print(f"✅ Earth Engine initialized successfully")
+        print("✅ Earth Engine initialized successfully!")
         return True
+        
     except Exception as e:
-        print(f"❌ Earth Engine error: {e}")
+        print(f"❌ Earth Engine initialization error: {e}")
         return False
 
+# Initialize Earth Engine at module load
 EE_AVAILABLE = initialize_ee()
 
 # Helper function for Netherlands boundary
@@ -35,7 +53,7 @@ def get_lst_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized. Please check service account key.'}, status=503)
     
     year = int(request.GET.get('year', 2023))
     month = int(request.GET.get('month', 6))
@@ -79,7 +97,7 @@ def get_lulc_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -116,7 +134,7 @@ def get_ndvi_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     year = int(request.GET.get('year', 2023))
     month = int(request.GET.get('month', 6))
@@ -156,17 +174,16 @@ def get_ndvi_data(request):
 
 @csrf_exempt
 def get_elevation_data(request):
-    """DEM - Digital Surface Model (includes buildings, trees, vegetation)"""
+    """DEM - Digital Surface Model"""
     if request.method != 'GET':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
-        # Use ALOS World 3D DSM (includes surface features)
-        elevation = ee.Image('JAXA/ALOS/AW3D30/V3_2').select('DSM').clip(netherlands)
+        elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
         
         map_id = elevation.getMapId({
             'min': -5,
@@ -178,77 +195,41 @@ def get_elevation_data(request):
             'success': True,
             'tile_url': map_id['tile_fetcher'].url_format,
             'min': -5,
-            'max': 322,
-            'description': 'Digital Surface Model (DSM) - Includes buildings & trees'
+            'max': 322
         })
     except Exception as e:
-        # Fallback to SRTM
-        try:
-            elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
-            map_id = elevation.getMapId({
-                'min': -5,
-                'max': 322,
-                'palette': ['#006400', '#90EE90', '#FFFF00', '#D2B48C', '#8B4513', '#FFFFFF']
-            })
-            return JsonResponse({
-                'success': True,
-                'tile_url': map_id['tile_fetcher'].url_format,
-                'min': -5,
-                'max': 322,
-                'description': 'Digital Surface Model (SRTM Fallback)'
-            })
-        except Exception as e2:
-            return JsonResponse({'success': False, 'error': str(e2)}, status=500)
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 @csrf_exempt
 def get_dtm_data(request):
-    """DTM - Digital Terrain Model (bare earth, ground only, no vegetation/buildings)"""
+    """DTM - Digital Terrain Model (Bare Earth)"""
     if request.method != 'GET':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
-        
-        # Use MERIT DEM - filtered to remove buildings and vegetation bias
-        # This gives bare earth elevation
-        dtm = ee.Image('MERIT/DEM/v1_0_3').select('dem').clip(netherlands)
+        # Use SRTM and apply smoothing for bare earth approximation
+        elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
+        # Apply focal mean to smooth out buildings/vegetation
+        dtm = elevation.focal_mean(radius=3, units='pixels')
         
         map_id = dtm.getMapId({
             'min': -5,
             'max': 322,
-            'palette': ['#8B4513', '#D2B48C', '#FFFF00', '#90EE90', '#006400', '#2F4F4F']
+            'palette': ['#8B4513', '#D2B48C', '#FFFF00', '#90EE90', '#006400']
         })
         
         return JsonResponse({
             'success': True,
             'tile_url': map_id['tile_fetcher'].url_format,
             'min': -5,
-            'max': 322,
-            'description': 'Digital Terrain Model (DTM) - Bare Earth Elevation'
+            'max': 322
         })
     except Exception as e:
-        # Fallback: Use SRTM with a smoothing filter to approximate bare earth
-        try:
-            elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
-            # Apply focal mean to smooth out buildings/vegetation
-            smoothed = elevation.focal_mean(radius=3, units='pixels')
-            map_id = smoothed.getMapId({
-                'min': -5,
-                'max': 322,
-                'palette': ['#8B4513', '#D2B48C', '#FFFF00', '#90EE90', '#006400', '#2F4F4F']
-            })
-            return JsonResponse({
-                'success': True,
-                'tile_url': map_id['tile_fetcher'].url_format,
-                'min': -5,
-                'max': 322,
-                'description': 'Digital Terrain Model (SRTM Smoothed - Approximate)'
-            })
-        except Exception as e2:
-            return JsonResponse({'success': False, 'error': str(e2)}, status=500)
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 @csrf_exempt
 def get_slope_data(request):
@@ -256,7 +237,7 @@ def get_slope_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -284,7 +265,7 @@ def get_aspect_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -312,7 +293,7 @@ def get_hillshade_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -338,7 +319,7 @@ def get_water_bodies_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -363,7 +344,7 @@ def get_tree_cover_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -388,7 +369,7 @@ def get_ndwi_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     year = int(request.GET.get('year', 2023))
     month = int(request.GET.get('month', 6))
@@ -428,7 +409,7 @@ def get_ndbi_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     year = int(request.GET.get('year', 2023))
     month = int(request.GET.get('month', 6))
@@ -468,7 +449,7 @@ def get_wind_speed_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -503,7 +484,7 @@ def get_wetlands_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -529,7 +510,7 @@ def get_coastline_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -553,7 +534,7 @@ def get_road_network_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -579,7 +560,7 @@ def get_railway_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -609,7 +590,7 @@ def get_max_speed_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
@@ -635,7 +616,7 @@ def get_global_boundary_data(request):
         return JsonResponse({'error': 'Method not allowed'}, status=405)
     
     if not EE_AVAILABLE:
-        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
     
     try:
         netherlands = get_netherlands()
