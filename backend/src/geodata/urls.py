@@ -10,6 +10,7 @@ urlpatterns = [
     path('gee/lulc/', gee_services.get_lulc_data, name='gee-lulc'),
     path('gee/ndvi/', gee_services.get_ndvi_data, name='gee-ndvi'),
     path('gee/elevation/', gee_services.get_elevation_data, name='gee-elevation'),
+    path('gee/dtm/', gee_services.get_dtm_data, name='gee-dtm'),
     path('gee/slope/', gee_services.get_slope_data, name='gee-slope'),
     path('gee/aspect/', gee_services.get_aspect_data, name='gee-aspect'),
     path('gee/hillshade/', gee_services.get_hillshade_data, name='gee-hillshade'),

@@ -602,3 +602,51 @@ def get_global_boundary_data(request):
         })
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_dtm_data(request):
+    """Get Digital Terrain Model (bare earth elevation) data"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not available'}, status=503)
+    
+    try:
+        netherlands = get_netherlands()
+        
+        # Use ALOS World 3D - 30m Digital Surface Model (good for DTM)
+        # This dataset provides bare earth elevation where available
+        dtm = ee.Image('JAXA/ALOS/AW3D30/V3_2').select('DSM').clip(netherlands)
+        
+        map_id = dtm.getMapId({
+            'min': -5,
+            'max': 322,
+            'palette': ['#006400', '#90EE90', '#FFFF00', '#D2B48C', '#8B4513', '#FFFFFF']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format,
+            'min': -5,
+            'max': 322,
+            'description': 'Digital Terrain Model (ALOS World 3D 30m)'
+        })
+    except Exception as e:
+        # Fallback to SRTM if ALOS fails
+        try:
+            elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
+            map_id = elevation.getMapId({
+                'min': -5,
+                'max': 322,
+                'palette': ['#006400', '#90EE90', '#FFFF00', '#D2B48C', '#8B4513', '#FFFFFF']
+            })
+            return JsonResponse({
+                'success': True,
+                'tile_url': map_id['tile_fetcher'].url_format,
+                'min': -5,
+                'max': 322,
+                'description': 'Digital Terrain Model (SRTM Fallback)'
+            })
+        except Exception as e2:
+            return JsonResponse({'success': False, 'error': str(e2)}, status=500)
