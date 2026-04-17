@@ -116,6 +116,51 @@
 
         canvas { max-height: 130px; width: 100%; }
 
+        /* Footer Styles */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, rgba(10,14,39,0.98) 0%, rgba(15,20,45,0.98) 100%);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            z-index: 999;
+            padding: 20px 30px;
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+        .footer.hidden { transform: translateY(100%); }
+        .footer-toggle {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(102,126,234,0.9);
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            border: none;
+            color: white;
+            transition: all 0.3s;
+        }
+        .footer-toggle:hover { background: #667eea; transform: translateX(-50%) scale(1.1); }
+        .footer-content { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+        .footer-section { flex: 1; min-width: 180px; }
+        .footer-section h4 { color: #667eea; font-size: 0.8rem; margin-bottom: 10px; }
+        .footer-section p, .footer-section a { color: #a0aec0; font-size: 0.7rem; line-height: 1.6; text-decoration: none; display: block; margin-bottom: 5px; transition: color 0.3s; }
+        .footer-section a:hover { color: #667eea; }
+        .footer-section i { width: 20px; margin-right: 8px; color: #667eea; }
+        .social-links { display: flex; gap: 15px; margin-top: 10px; }
+        .social-links a { color: #a0aec0; font-size: 1.2rem; transition: all 0.3s; }
+        .social-links a:hover { color: #667eea; transform: translateY(-2px); }
+        .copyright { text-align: center; padding-top: 15px; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.65rem; color: #a0aec0; }
+
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
         ::-webkit-scrollbar-thumb { background: #667eea; border-radius: 4px; }
@@ -126,6 +171,8 @@
             .toggle-btn { top: 85px; right: 15px; }
             .status-badge { display: none; }
             .header { padding: 10px 15px; }
+            .footer { display: none; }
+            .footer-toggle { display: none; }
         }
     </style>
 </head>
@@ -224,6 +271,51 @@
     </div>
 
     <div class="toggle-btn" onclick="toggleSidebar()"><i class="fas fa-chevron-right" id="toggleIcon"></i></div>
+
+    <!-- Footer -->
+    <div class="footer-toggle" id="footerToggle" onclick="toggleFooter()"><i class="fas fa-chevron-up"></i></div>
+    <div class="footer" id="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4><i class="fas fa-user"></i> GHULAM ABBAS ZAFARI</h4>
+                <p><i class="fas fa-globe"></i> Earth Observation · Remote Sensing</p>
+                <p><i class="fas fa-graduation-cap"></i> M.Sc. Geoinformatics Engineering</p>
+                <p><i class="fas fa-chart-line"></i> EO & GIS Analyst | Remote Sensing Specialist</p>
+                <p><i class="fas fa-brain"></i> Spatial Data Scientist | Environmental Modeling</p>
+            </div>
+            <div class="footer-section">
+                <h4><i class="fas fa-link"></i> QUICK LINKS</h4>
+                <a href="#" onclick="showToast('Home section coming soon')"><i class="fas fa-home"></i> Home</a>
+                <a href="#" onclick="showToast('My Journey section coming soon')"><i class="fas fa-road"></i> My Journey</a>
+                <a href="#" onclick="showToast('Projects section coming soon')"><i class="fas fa-folder-open"></i> Projects</a>
+                <a href="#" onclick="showToast('Experience section coming soon')"><i class="fas fa-briefcase"></i> Experience</a>
+                <a href="#" onclick="showToast('Education section coming soon')"><i class="fas fa-university"></i> Education</a>
+            </div>
+            <div class="footer-section">
+                <h4><i class="fas fa-share-alt"></i> CONNECT</h4>
+                <a href="https://personal-website-gaz.onrender.com" target="_blank"><i class="fas fa-globe"></i> Portfolio Website</a>
+                <a href="https://www.linkedin.com/in/ghulam-abbas-zafari-b94105248/" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>
+                <a href="#" onclick="window.location.href='mailto:ghulamabbas.zafari@gmail.com'"><i class="fas fa-envelope"></i> Email</a>
+                <a href="#" onclick="showToast('Blog coming soon')"><i class="fas fa-blog"></i> Blog</a>
+            </div>
+            <div class="footer-section">
+                <h4><i class="fas fa-address-card"></i> CONTACT</h4>
+                <p><i class="fas fa-map-marker-alt"></i> Milan, Italy</p>
+                <p><i class="fas fa-phone"></i> +39 379 138 7487</p>
+                <p><i class="fas fa-envelope"></i> ghulamabbas.zafari@gmail.com</p>
+                <p><i class="fas fa-handshake"></i> Available for collaboration</p>
+                <div class="social-links">
+                    <a href="https://www.linkedin.com/in/ghulam-abbas-zafari-b94105248/" target="_blank"><i class="fab fa-linkedin"></i></a>
+                    <a href="https://github.com/zafariabbas68" target="_blank"><i class="fab fa-github"></i></a>
+                    <a href="#" onclick="window.location.href='mailto:ghulamabbas.zafari@gmail.com'"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2024 GeoInzicht Platform. All rights reserved. Built with <i class="fas fa-heart" style="color: #667eea;"></i> by Ghulam Abbas Zafari</p>
+        </div>
+    </div>
+
     <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg">Ready</span></div>
     <div class="loading-overlay" id="loading"><div class="loading-content"><div class="spinner"></div><div style="color:white;" id="loadingMsg">Processing...</div></div></div>
 
@@ -243,6 +335,7 @@
         });
 
         let activeLayers = [], iotInterval = null, iotChart = null, iotData = [], apiCallCount = 0, sessionStart = new Date();
+        let footerVisible = true;
 
         const layerConfigs = {
             usgs: { name: 'USGS Satellite', url: 'https://basemap.nationalmap.gov/arcgis/services/USGSImageryOnly/MapServer/WmsServer', params: { LAYERS: '0', TILED: true, FORMAT: 'image/png' } },
@@ -375,6 +468,15 @@
             const center = map.getView().getCenter(); const lonLat = ol.proj.toLonLat(center);
             navigator.clipboard.writeText(`${lonLat[0].toFixed(4)}, ${lonLat[1].toFixed(4)}`);
             showToast(`✓ Coordinates copied: ${lonLat[0].toFixed(4)}, ${lonLat[1].toFixed(4)}`);
+        };
+
+        window.toggleFooter = function() {
+            const footer = document.getElementById('footer');
+            const icon = document.getElementById('footerToggle').querySelector('i');
+            footerVisible = !footerVisible;
+            footer.classList.toggle('hidden');
+            icon.classList.toggle('fa-chevron-up');
+            icon.classList.toggle('fa-chevron-down');
         };
 
         function showLoading(msg) { document.getElementById('loadingMsg').textContent = msg; document.getElementById('loading').style.display = 'flex'; }
