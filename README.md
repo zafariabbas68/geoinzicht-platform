@@ -9,12 +9,6 @@
 
 **Professional Geospatial Intelligence Platform** with Google Earth Engine integration, real-time IoT streaming, INSPIRE compliance, and advanced GIS analytics.
 
-## 📸 Screenshots
-
-| Main Dashboard | GEE Analytics |
-|----------------|---------------|
-| ![Dashboard](https://via.placeholder.com/400x200?text=Main+Dashboard) | ![GEE](https://via.placeholder.com/400x200?text=GEE+Analytics) |
-
 ## ✨ Features
 
 ### 🛰️ Google Earth Engine Integration
