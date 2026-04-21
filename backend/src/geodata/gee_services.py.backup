@@ -1,0 +1,467 @@
+import ee
+import os
+import json
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+
+def initialize_ee():
+    """Initialize Earth Engine"""
+    try:
+        possible_paths = [
+            '/etc/secrets/ee-key.json',
+            '/opt/render/ee-key.json',
+            os.path.expanduser('~/ee-key.json'),
+            os.environ.get('GOOGLE_APPLICATION_CREDENTIALS', ''),
+        ]
+        
+        key_file = None
+        for path in possible_paths:
+            if path and os.path.exists(path):
+                key_file = path
+                print(f"✅ Found key file at: {key_file}")
+                break
+        
+        if key_file is None:
+            print("❌ No Earth Engine key file found")
+            return False
+        
+        credentials = ee.ServiceAccountCredentials(None, key_file)
+        ee.Initialize(credentials, project='geoinzicht-platform-2026')
+        print("✅ Earth Engine initialized successfully!")
+        return True
+        
+    except Exception as e:
+        print(f"❌ Earth Engine initialization error: {e}")
+        return False
+
+EE_AVAILABLE = initialize_ee()
+
+def get_netherlands():
+    countries = ee.FeatureCollection('FAO/GAUL/2015/level0')
+    return countries.filter(ee.Filter.eq('ADM0_NAME', 'Netherlands'))
+
+@csrf_exempt
+def get_lst_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    year = int(request.GET.get('year', 2023))
+    month = int(request.GET.get('month', 6))
+    
+    try:
+        netherlands = get_netherlands()
+        start_date = f'{year}-{month:02d}-01'
+        if month == 12:
+            end_date = f'{year}-12-31'
+        else:
+            end_date = f'{year}-{month+1:02d}-01'
+        
+        collection = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2') \
+            .filterBounds(netherlands) \
+            .filterDate(start_date, end_date) \
+            .filter(ee.Filter.lt('CLOUD_COVER', 30))
+        
+        image = collection.median().clip(netherlands)
+        lst = image.select('ST_B10').subtract(273.15)
+        
+        map_id = lst.getMapId({
+            'min': 0,
+            'max': 40,
+            'palette': ['#2c7bb6', '#abd9e9', '#ffffbf', '#fdae61', '#d7191c']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format,
+            'min': 0,
+            'max': 40
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_lulc_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands = get_netherlands()
+        lulc = ee.Image('ESA/WorldCover/v100/2020').select('Map').clip(netherlands)
+        
+        map_id = lulc.getMapId({
+            'min': 10,
+            'max': 90,
+            'palette': ['#006400', '#8B4513', '#90EE90', '#F5DEB3', '#FF0000', '#D2B48C', '#FFFFFF', '#0000FF', '#4A90E2']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_ndvi_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    year = int(request.GET.get('year', 2023))
+    month = int(request.GET.get('month', 6))
+    
+    try:
+        netherlands = get_netherlands()
+        start_date = f'{year}-{month:02d}-01'
+        if month == 12:
+            end_date = f'{year}-12-31'
+        else:
+            end_date = f'{year}-{month+1:02d}-01'
+        
+        collection = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED') \
+            .filterBounds(netherlands) \
+            .filterDate(start_date, end_date) \
+            .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 20))
+        
+        image = collection.median().clip(netherlands)
+        ndvi = image.select('B8').subtract(image.select('B4')).divide(image.select('B8').add(image.select('B4')))
+        
+        map_id = ndvi.getMapId({
+            'min': -0.5,
+            'max': 0.8,
+            'palette': ['#8B3A3A', '#D2B48C', '#FFFF00', '#90EE90', '#006400']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_elevation_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands = get_netherlands()
+        elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
+        
+        map_id = elevation.getMapId({
+            'min': -5,
+            'max': 322,
+            'palette': ['#006400', '#90EE90', '#FFFF00', '#D2B48C', '#8B4513', '#FFFFFF']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_dtm_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands = get_netherlands()
+        elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
+        dtm = elevation.focal_mean(radius=3, units='pixels')
+        
+        map_id = dtm.getMapId({
+            'min': -5,
+            'max': 322,
+            'palette': ['#8B4513', '#D2B48C', '#FFFF00', '#90EE90', '#006400']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_slope_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands = get_netherlands()
+        elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
+        slope = ee.Terrain.slope(elevation)
+        
+        map_id = slope.getMapId({
+            'min': 0,
+            'max': 30,
+            'palette': ['#4575b4', '#91bfdb', '#ffffbf', '#fc8d59', '#d73027']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_aspect_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands = get_netherlands()
+        elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
+        aspect = ee.Terrain.aspect(elevation)
+        
+        map_id = aspect.getMapId({
+            'min': 0,
+            'max': 360,
+            'palette': ['#d73027', '#fc8d59', '#fee090', '#ffffbf', '#e0f3f8', '#abd9e9', '#74add1', '#4575b4', '#d73027']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_hillshade_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands = get_netherlands()
+        elevation = ee.Image('USGS/SRTMGL1_003').clip(netherlands)
+        hillshade = ee.Terrain.hillshade(elevation)
+        
+        map_id = hillshade.getMapId({
+            'min': 0,
+            'max': 255,
+            'palette': ['#000000', '#FFFFFF']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_water_bodies_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands = get_netherlands()
+        water = ee.Image('JRC/GSW1_4/GlobalSurfaceWater').select('occurrence').clip(netherlands)
+        
+        map_id = water.getMapId({
+            'min': 0,
+            'max': 100,
+            'palette': ['#ffffff', '#0000ff']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_tree_cover_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands = get_netherlands()
+        tree_cover = ee.Image('UMD/hansen/global_forest_change_2023_v1_11').select('treecover2000').clip(netherlands)
+        
+        map_id = tree_cover.getMapId({
+            'min': 0,
+            'max': 100,
+            'palette': ['#ffffff', '#228b22']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_ndwi_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    year = int(request.GET.get('year', 2023))
+    month = int(request.GET.get('month', 6))
+    
+    try:
+        netherlands = get_netherlands()
+        start_date = f'{year}-{month:02d}-01'
+        if month == 12:
+            end_date = f'{year}-12-31'
+        else:
+            end_date = f'{year}-{month+1:02d}-01'
+        
+        collection = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED') \
+            .filterBounds(netherlands) \
+            .filterDate(start_date, end_date) \
+            .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 20))
+        
+        image = collection.median().clip(netherlands)
+        ndwi = image.select('B3').subtract(image.select('B8')).divide(image.select('B3').add(image.select('B8')))
+        
+        map_id = ndwi.getMapId({
+            'min': -0.5,
+            'max': 0.8,
+            'palette': ['#8B4513', '#FFFFFF', '#0000FF']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_ndbi_data(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    year = int(request.GET.get('year', 2023))
+    month = int(request.GET.get('month', 6))
+    
+    try:
+        netherlands = get_netherlands()
+        start_date = f'{year}-{month:02d}-01'
+        if month == 12:
+            end_date = f'{year}-12-31'
+        else:
+            end_date = f'{year}-{month+1:02d}-01'
+        
+        collection = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2') \
+            .filterBounds(netherlands) \
+            .filterDate(start_date, end_date) \
+            .filter(ee.Filter.lt('CLOUD_COVER', 30))
+        
+        image = collection.median().clip(netherlands)
+        ndbi = image.select('SR_B6').subtract(image.select('SR_B5')).divide(image.select('SR_B6').add(image.select('SR_B5')))
+        
+        map_id = ndbi.getMapId({
+            'min': -0.5,
+            'max': 0.8,
+            'palette': ['#228B22', '#FFFF00', '#FF0000']
+        })
+        
+        return JsonResponse({
+            'success': True,
+            'tile_url': map_id['tile_fetcher'].url_format
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_wind_speed_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_wetlands_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_coastline_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_road_network_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_railway_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_max_speed_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_global_boundary_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_nighttime_lights_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_urban_heat_island_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_light_pollution_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_population_density_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_aerosol_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_surface_albedo_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_evapotranspiration_data(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)
+
+@csrf_exempt
+def get_land_surface_temperature_trend(request):
+    return JsonResponse({'success': False, 'error': 'Endpoint under development'}, status=501)

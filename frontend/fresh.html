@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GeoInzicht Pro - Transportation Test</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v9.2.4/ol.css">
+    <script src="https://cdn.jsdelivr.net/npm/ol@v9.2.4/dist/ol.js"></script>
+    <style>
+        body { margin: 0; font-family: Arial; }
+        #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+        .panel { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.85); color: white; padding: 15px; border-radius: 10px; z-index: 1000; width: 300px; max-height: 90vh; overflow-y: auto; }
+        button { background: #2563eb; color: white; border: none; padding: 8px; margin: 5px 0; border-radius: 5px; cursor: pointer; width: 100%; text-align: left; }
+        button:hover { background: #1d4ed8; }
+        .category { margin-top: 10px; padding: 10px; background: #1f2937; border-radius: 5px; }
+        .category h3 { margin: 0 0 10px 0; color: #60a5fa; }
+        .active-layer { background: #374151; padding: 5px 10px; margin: 5px 0; border-radius: 5px; display: flex; justify-content: space-between; }
+        .remove-btn { background: #dc2626; border: none; color: white; padding: 2px 8px; border-radius: 3px; cursor: pointer; }
+        .toast { position: fixed; bottom: 20px; left: 20px; background: #22c55e; color: white; padding: 10px; border-radius: 5px; display: none; z-index: 2000; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <div class="panel">
+        <h2><span style="color:#60a5fa">🚉 GeoInzicht Pro</span></h2>
+        
+        <div class="category">
+            <h3>🚉 TRANSPORTATION NETWORKS</h3>
+            <button onclick="loadLayer('roads', 'Road Network')">🚗 Road Network</button>
+            <button onclick="loadLayer('railways', 'Railway Network')">🚂 Railway Network</button>
+            <button onclick="loadLayer('metro', 'Metro/Subway')">🚇 Metro/Subway</button>
+            <button onclick="loadLayer('tram', 'Tram/Light Rail')">🚊 Tram/Light Rail</button>
+            <button onclick="loadLayer('bus', 'Bus Network')">🚌 Bus Network</button>
+            <button onclick="loadLayer('cycling', 'Cycling Network')">🚲 Cycling Network</button>
+            <button onclick="loadLayer('transport-hubs', 'Transport Hubs')">🚉 Transport Hubs</button>
+        </div>
+        
+        <div class="category">
+            <h3>🗺️ ACTIVE LAYERS</h3>
+            <div id="activeLayers"></div>
+        </div>
+    </div>
+    <div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+    <script>
+        const map = new ol.Map({
+            target: 'map',
+            layers: [new ol.layer.Tile({ source: new ol.source.OSM() })],
+            view: new ol.View({ center: ol.proj.fromLonLat([4.8952, 52.3702]), zoom: 9 })
+        });
+        
+        let activeLayers = [];
+        
+        async function loadLayer(endpoint, name) {
+            showToast(`Loading ${name}...`);
+            try {
+                const response = await fetch(`/api/gee/${endpoint}/`);
+                const data = await response.json();
+                if (data.success && data.tile_url) {
+                    const layer = new ol.layer.Tile({
+                        source: new ol.source.TileImage({ url: data.tile_url, crossOrigin: 'Anonymous' }),
+                        opacity: 0.75
+                    });
+                    map.addLayer(layer);
+                    activeLayers.push({ name: name, layer: layer });
+                    updateActiveLayers();
+                    showToast(`✓ ${name} loaded`);
+                } else {
+                    showToast(`✗ ${name}: ${data.error || 'Failed'}`);
+                }
+            } catch(e) {
+                showToast(`✗ ${name}: Error loading`);
+            }
+        }
+        
+        function updateActiveLayers() {
+            const container = document.getElementById('activeLayers');
+            if (activeLayers.length === 0) {
+                container.innerHTML = '<div style="color: #9ca3af; padding: 10px;">No active layers</div>';
+            } else {
+                container.innerHTML = activeLayers.map((l, i) => `
+                    <div class="active-layer">
+                        <span>${l.name}</span>
+                        <button class="remove-btn" onclick="removeLayer(${i})">Remove</button>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function removeLayer(index) {
+            map.removeLayer(activeLayers[index].layer);
+            activeLayers.splice(index, 1);
+            updateActiveLayers();
+            showToast('Layer removed');
+        }
+        
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 2000);
+        }
+        
+        console.log('GeoInzicht Pro Ready - Transportation Edition');
+    </script>
+</body>
+</html>
