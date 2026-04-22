@@ -9,77 +9,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: #0f172a; overflow-x: hidden; }
+        body { font-family: 'Inter', sans-serif; background: #0f172a; }
         #map { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; }
         
-        /* Header - Fixed spacing */
-        .header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: rgba(15,23,42,0.95);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(56,189,248,0.3);
-            z-index: 1000;
-            padding: 16px 30px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-        .logo-icon {
-            width: 48px;
-            height: 48px;
-            background: linear-gradient(135deg, #38bdf8, #818cf8);
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            color: white;
-            box-shadow: 0 4px 15px rgba(56,189,248,0.3);
-        }
-        .logo-text h1 {
-            font-size: 1.4rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #fff, #a5f3fc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .logo-text p {
-            font-size: 0.7rem;
-            color: #94a3b8;
-            margin-top: 2px;
-        }
-        .header-buttons {
-            display: flex;
-            gap: 12px;
-        }
-        .basemap-btn, .menu-btn {
-            background: rgba(56,189,248,0.15);
-            border: 1px solid rgba(56,189,248,0.3);
-            padding: 10px 20px;
-            border-radius: 40px;
-            color: white;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            transition: all 0.3s;
-        }
-        .basemap-btn:hover, .menu-btn:hover {
-            background: rgba(56,189,248,0.3);
-            transform: translateY(-2px);
-        }
-        
-        /* Hero Section */
         .hero-section {
             position: fixed;
             top: 0;
@@ -94,78 +26,27 @@
             justify-content: center;
             transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
             overflow-y: auto;
-            padding: 100px 20px 60px 20px;
+            padding: 80px 20px 60px;
         }
-        .hero-section.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        .hero-container {
-            max-width: 1300px;
-            width: 100%;
-            margin: 0 auto;
-        }
-        .hero-header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-        .hero-icon {
-            width: 90px;
-            height: 90px;
-            background: linear-gradient(135deg, #38bdf8, #818cf8);
-            border-radius: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 20px;
-            animation: float 3s ease-in-out infinite;
-            box-shadow: 0 10px 30px rgba(56,189,248,0.3);
-        }
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-        .hero-icon i { font-size: 45px; color: white; }
-        .hero-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 3.5rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #fff, #38bdf8, #a5f3fc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 12px;
-        }
-        .hero-tagline {
-            font-size: 1rem;
-            color: #94a3b8;
-            letter-spacing: 2px;
-        }
+        .hero-section.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .hero-container { max-width: 1300px; width: 100%; margin: 0 auto; }
+        .hero-header { text-align: center; margin-bottom: 40px; }
+        .hero-icon { width: 80px; height: 80px; background: linear-gradient(135deg, #38bdf8, #818cf8); border-radius: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .hero-icon i { font-size: 40px; color: white; }
+        .hero-title { font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #fff, #38bdf8, #a5f3fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+        .hero-tagline { font-size: 1rem; color: #94a3b8; letter-spacing: 2px; }
         
-        /* 7-Line Description Grid */
-        .description-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 16px;
-            margin-bottom: 40px;
-        }
-        .desc-card {
-            background: rgba(255,255,255,0.05);
+        .description-section {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
             border: 1px solid rgba(56,189,248,0.2);
-            border-radius: 16px;
-            padding: 18px;
-            transition: all 0.3s;
         }
-        .desc-card:hover {
-            transform: translateY(-4px);
-            border-color: #38bdf8;
-            background: rgba(56,189,248,0.08);
-        }
-        .desc-card i { font-size: 1.8rem; color: #38bdf8; margin-bottom: 12px; display: block; }
-        .desc-card h3 { color: white; font-size: 0.95rem; margin-bottom: 8px; font-weight: 600; }
-        .desc-card p { color: #94a3b8; font-size: 0.7rem; line-height: 1.5; }
+        .description-section p { color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; margin-bottom: 12px; }
+        .description-section i { color: #38bdf8; margin-right: 8px; }
         
-        /* Basemap Selection Section */
         .basemap-section {
             background: rgba(0,0,0,0.4);
             border-radius: 20px;
@@ -173,158 +54,46 @@
             margin-bottom: 30px;
             border: 1px solid rgba(56,189,248,0.2);
         }
-        .basemap-section h3 {
-            color: #38bdf8;
-            margin-bottom: 15px;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .basemap-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 12px;
-        }
+        .basemap-section h3 { color: #38bdf8; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .basemap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
         .basemap-card {
             background: rgba(255,255,255,0.05);
             border: 2px solid rgba(56,189,248,0.2);
             border-radius: 12px;
             padding: 12px;
             cursor: pointer;
-            transition: all 0.3s;
             text-align: center;
+            transition: all 0.3s;
         }
-        .basemap-card:hover, .basemap-card.selected {
-            background: rgba(56,189,248,0.15);
-            border-color: #38bdf8;
-            transform: translateY(-3px);
-        }
-        .basemap-card i { font-size: 1.6rem; color: #38bdf8; margin-bottom: 8px; display: block; }
-        .basemap-card h4 { color: white; font-size: 0.85rem; margin-bottom: 4px; }
+        .basemap-card:hover, .basemap-card.selected { background: rgba(56,189,248,0.15); border-color: #38bdf8; transform: translateY(-3px); }
+        .basemap-card i { font-size: 1.5rem; color: #38bdf8; margin-bottom: 8px; display: block; }
+        .basemap-card h4 { color: white; font-size: 0.8rem; }
         .basemap-card p { color: #64748b; font-size: 0.6rem; }
         
-        /* Stats */
-        .stats-grid {
-            display: flex;
-            justify-content: center;
-            gap: 40px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-        }
-        .stat-item { text-align: center; }
+        .stats-grid { display: flex; justify-content: center; gap: 40px; margin-bottom: 30px; flex-wrap: wrap; }
         .stat-number { font-size: 1.8rem; font-weight: 700; color: #38bdf8; }
         .stat-label { font-size: 0.7rem; color: #94a3b8; }
-        
-        .enter-btn {
-            background: linear-gradient(135deg, #38bdf8, #818cf8);
-            border: none;
-            padding: 14px 40px;
-            border-radius: 40px;
-            color: white;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            transition: all 0.3s;
-        }
+        .enter-btn { background: linear-gradient(135deg, #38bdf8, #818cf8); border: none; padding: 14px 40px; border-radius: 40px; color: white; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; transition: all 0.3s; }
         .enter-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(56,189,248,0.4); }
         
-        /* Sidebar */
-        .sidebar {
-            position: fixed;
-            top: 85px;
-            right: 20px;
-            width: 480px;
-            background: rgba(15,23,42,0.98);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            border: 1px solid rgba(56,189,248,0.2);
-            z-index: 100;
-            transform: translateX(100%);
-            transition: transform 0.3s ease;
-            overflow: hidden;
-            max-height: calc(100vh - 105px);
-            display: flex;
-            flex-direction: column;
-        }
+        .header { position: fixed; top: 0; left: 0; right: 0; background: rgba(15,23,42,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(56,189,248,0.3); z-index: 1000; padding: 12px 30px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 45px; height: 45px; background: linear-gradient(135deg, #38bdf8, #818cf8); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: white; }
+        .logo-text h1 { font-size: 1.3rem; font-weight: 700; background: linear-gradient(135deg, #fff, #a5f3fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo-text p { font-size: 0.7rem; color: #94a3b8; }
+        .header-buttons { display: flex; gap: 12px; }
+        .basemap-btn, .menu-btn { background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.3); padding: 8px 16px; border-radius: 30px; color: white; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.8rem; transition: all 0.3s; }
+        .basemap-btn:hover, .menu-btn:hover { background: rgba(56,189,248,0.3); transform: translateY(-2px); }
+        
+        .sidebar { position: fixed; top: 80px; right: 20px; width: 480px; background: rgba(15,23,42,0.98); backdrop-filter: blur(20px); border-radius: 20px; border: 1px solid rgba(56,189,248,0.2); z-index: 100; transform: translateX(100%); transition: transform 0.3s ease; overflow: hidden; max-height: calc(100vh - 100px); display: flex; flex-direction: column; }
         .sidebar.open { transform: translateX(0); }
-        .toggle-btn {
-            position: fixed;
-            top: 105px;
-            right: 20px;
-            width: 45px;
-            height: 45px;
-            background: linear-gradient(135deg, #38bdf8, #818cf8);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 101;
-            transition: all 0.3s;
-            color: white;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-        }
-        .toggle-btn:hover { transform: scale(1.1); }
+        .toggle-btn { position: fixed; top: 100px; right: 20px; width: 45px; height: 45px; background: linear-gradient(135deg, #38bdf8, #818cf8); border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 101; color: white; }
         
-        /* Basemap Modal */
-        .basemap-modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.95);
-            backdrop-filter: blur(20px);
-            z-index: 6000;
-            align-items: center;
-            justify-content: center;
-        }
-        .basemap-container {
-            background: linear-gradient(135deg, #1e293b, #0f172a);
-            border-radius: 28px;
-            padding: 30px;
-            max-width: 520px;
-            width: 90%;
-            border: 1px solid rgba(56,189,248,0.3);
-            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
-        }
-        .basemap-container h2 { color: #38bdf8; margin-bottom: 10px; font-size: 1.5rem; }
-        .basemap-container p { color: #94a3b8; margin-bottom: 25px; font-size: 0.85rem; }
-        .basemap-options {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-            margin-bottom: 25px;
-        }
-        .basemap-opt {
-            background: rgba(255,255,255,0.05);
-            border: 2px solid rgba(56,189,248,0.2);
-            border-radius: 12px;
-            padding: 14px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-align: center;
-        }
-        .basemap-opt:hover {
-            background: rgba(56,189,248,0.15);
-            border-color: #38bdf8;
-        }
-        .basemap-opt i { font-size: 1.8rem; color: #38bdf8; margin-bottom: 8px; display: block; }
-        .basemap-opt h4 { color: white; font-size: 0.85rem; margin-bottom: 4px; }
-        .modal-buttons { display: flex; gap: 12px; }
-        .modal-buttons button { flex: 1; padding: 12px; border-radius: 40px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
-        .apply-btn { background: linear-gradient(135deg, #38bdf8, #818cf8); border: none; color: white; }
-        .cancel-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; }
-        .apply-btn:hover, .cancel-btn:hover { transform: translateY(-2px); }
-        
-        .category-tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 12px; background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(56,189,248,0.2); max-height: 100px; overflow-y: auto; }
-        .category-btn { background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.2); padding: 6px 10px; border-radius: 8px; color: #94a3b8; cursor: pointer; font-size: 0.65rem; transition: all 0.3s; display: inline-flex; align-items: center; gap: 5px; }
+        .category-tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 12px; background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(56,189,248,0.2); }
+        .category-btn { background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.2); padding: 8px 12px; border-radius: 8px; color: #94a3b8; cursor: pointer; font-size: 0.7rem; display: inline-flex; align-items: center; gap: 6px; }
         .category-btn:hover, .category-btn.active { background: rgba(56,189,248,0.3); border-color: #38bdf8; color: #38bdf8; }
         
-        .layer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px; overflow-y: auto; max-height: calc(100vh - 320px); }
+        .layer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px; overflow-y: auto; max-height: calc(100vh - 300px); }
         .layer-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(56,189,248,0.1); border-radius: 10px; padding: 10px; cursor: pointer; transition: all 0.3s; }
         .layer-card:hover { background: rgba(56,189,248,0.1); border-color: #38bdf8; transform: translateY(-2px); }
         .layer-card h4 { color: white; font-size: 0.75rem; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
@@ -334,45 +103,137 @@
         .active-layer-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: rgba(255,255,255,0.05); border-radius: 6px; margin-bottom: 4px; font-size: 0.65rem; }
         .remove-btn { background: rgba(220,53,69,0.2); border: none; color: #ef4444; cursor: pointer; padding: 2px 8px; border-radius: 4px; }
         
+        /* Enhanced Legend Panel - Positioned Higher */
+        .legend-panel {
+            position: fixed;
+            bottom: 100px;
+            left: 20px;
+            background: rgba(15,23,42,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            border: 1px solid rgba(56,189,248,0.4);
+            z-index: 1000;
+            width: 320px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .legend-panel.show { display: flex; }
+        .legend-header {
+            padding: 12px 16px;
+            background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(56,189,248,0.05));
+            border-bottom: 1px solid rgba(56,189,248,0.3);
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .legend-header h4 { color: #38bdf8; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .legend-close { 
+            background: rgba(220,53,69,0.2); 
+            border: none; 
+            color: #ef4444; 
+            cursor: pointer; 
+            width: 26px; 
+            height: 26px; 
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .legend-close:hover { background: #dc3545; color: white; transform: scale(1.05); }
+        .legend-content { padding: 14px; max-height: 400px; overflow-y: auto; }
+        .legend-title { color: white; font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .legend-desc { color: #cbd5e1; font-size: 0.7rem; line-height: 1.5; margin-bottom: 12px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; }
+        .legend-colors { margin: 12px 0; }
+        .legend-color-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.65rem; }
+        .legend-color-box { width: 24px; height: 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); }
+        .legend-color-label { color: #e2e8f0; flex: 1; }
+        .legend-value { color: #94a3b8; font-family: monospace; font-size: 0.6rem; }
+        .legend-source { 
+            font-size: 0.6rem; 
+            color: #64748b; 
+            margin-top: 12px; 
+            padding-top: 10px; 
+            border-top: 1px solid rgba(56,189,248,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend-source i { color: #38bdf8; }
+        
         .iot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
         .iot-card { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 8px; text-align: center; }
         .iot-value { font-size: 1rem; font-weight: 700; color: #38bdf8; }
         .iot-label { font-size: 0.6rem; color: #94a3b8; }
         
-        .toast { position: fixed; bottom: 20px; left: 20px; background: #22c55e; color: white; padding: 12px 20px; border-radius: 10px; z-index: 2000; display: none; font-size: 0.8rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .coords { position: fixed; bottom: 15px; right: 20px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); padding: 6px 12px; border-radius: 20px; color: #94a3b8; font-size: 10px; font-family: monospace; z-index: 1000; }
-        .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 3000; display: none; justify-content: center; align-items: center; }
-        .spinner { width: 45px; height: 45px; border: 3px solid rgba(56,189,248,0.3); border-top-color: #38bdf8; border-radius: 50%; animation: spin 1s linear infinite; }
+        .animation-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 20px;
+            border: 1px solid rgba(56,189,248,0.3);
+            z-index: 7000;
+            width: 90%;
+            max-width: 900px;
+            max-height: 85vh;
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+        }
+        .animation-modal.show { display: flex; }
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 6999;
+            display: none;
+        }
+        .modal-backdrop.show { display: block; }
+        .modal-header { padding: 15px 20px; border-bottom: 1px solid rgba(56,189,248,0.2); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { color: #38bdf8; }
+        .close-btn { background: rgba(220,53,69,0.2); border: none; color: #ef4444; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
+        .modal-body { padding: 20px; overflow-y: auto; text-align: center; }
+        .gif-container img { max-width: 100%; border-radius: 10px; }
+        .year-badge { display: inline-block; background: #38bdf8; color: #0f172a; padding: 5px 10px; border-radius: 20px; font-size: 0.7rem; margin: 5px; }
+        
+        .basemap-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); backdrop-filter: blur(10px); z-index: 6000; align-items: center; justify-content: center; }
+        .basemap-container { background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 24px; padding: 25px; max-width: 500px; width: 90%; border: 1px solid rgba(56,189,248,0.3); }
+        .basemap-container h2 { color: #38bdf8; margin-bottom: 15px; }
+        .basemap-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 20px 0; }
+        .basemap-opt { background: rgba(255,255,255,0.05); border: 2px solid rgba(56,189,248,0.2); border-radius: 10px; padding: 12px; cursor: pointer; text-align: center; transition: all 0.3s; }
+        .basemap-opt:hover, .basemap-opt.selected { border-color: #38bdf8; background: rgba(56,189,248,0.15); }
+        .basemap-opt i { font-size: 1.5rem; color: #38bdf8; margin-bottom: 5px; display: block; }
+        
+        .toast { position: fixed; bottom: 20px; left: 20px; background: #22c55e; color: white; padding: 10px 16px; border-radius: 8px; z-index: 2000; display: none; font-size: 0.75rem; }
+        .coords { position: fixed; bottom: 15px; right: 20px; background: rgba(0,0,0,0.7); padding: 4px 10px; border-radius: 20px; color: #94a3b8; font-size: 9px; font-family: monospace; z-index: 1000; }
+        .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 3000; display: none; justify-content: center; align-items: center; }
+        .spinner { width: 40px; height: 40px; border: 3px solid rgba(56,189,248,0.3); border-top-color: #38bdf8; border-radius: 50%; animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
         
-        .footer { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,23,42,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(56,189,248,0.2); z-index: 999; padding: 10px 25px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.6rem; color: #64748b; }
-        .footer-section { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
-        .footer-section a { color: #64748b; text-decoration: none; transition: color 0.3s; }
-        .footer-section a:hover { color: #38bdf8; }
+        .footer { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,23,42,0.95); border-top: 1px solid rgba(56,189,248,0.2); z-index: 999; padding: 8px 20px; text-align: center; font-size: 0.6rem; color: #64748b; }
         
         canvas { max-height: 100px; width: 100%; margin-top: 10px; }
-        
         ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: rgba(56,189,248,0.1); }
-        ::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 4px; }
-        
-        @media (max-width: 768px) {
-            .sidebar { width: 100%; right: 0; top: 75px; max-height: calc(100vh - 85px); }
-            .layer-grid { grid-template-columns: 1fr; }
-            .hero-title { font-size: 2rem; }
-            .header { padding: 12px 15px; }
-            .logo-text h1 { font-size: 1rem; }
-            .logo-icon { width: 38px; height: 38px; font-size: 18px; }
-            .basemap-btn, .menu-btn { padding: 6px 12px; font-size: 0.7rem; }
-            .footer { font-size: 0.5rem; padding: 8px 15px; }
-        }
+        @media (max-width: 768px) { .sidebar { width: 100%; right: 0; } .layer-grid { grid-template-columns: 1fr; } .hero-title { font-size: 2rem; } .legend-panel { width: 280px; bottom: 70px; left: 10px; } }
     </style>
 </head>
 <body>
     <div id="map"></div>
     <div class="coords" id="coords">📍 Amsterdam, Netherlands</div>
     
-    <!-- Hero Section with Integrated Basemap Selection -->
+    <!-- Hero Section -->
     <div class="hero-section" id="heroSection">
         <div class="hero-container">
             <div class="hero-header">
@@ -381,27 +242,21 @@
                 <p class="hero-tagline">Advanced Geospatial Intelligence Platform</p>
             </div>
             
-            <!-- 7-Line Description Grid -->
-            <div class="description-grid">
-                <div class="desc-card"><i class="fas fa-satellite"></i><h3>🛰️ Earth Engine Integration</h3><p>LST, NDVI, LULC analysis using Sentinel-2 and Landsat 8</p></div>
-                <div class="desc-card"><i class="fas fa-mountain"></i><h3>🗺️ Terrain & Topography</h3><p>DEM, Slope, Aspect, Hillshade for terrain analysis</p></div>
-                <div class="desc-card"><i class="fas fa-water"></i><h3>💧 Spectral Indices</h3><p>NDWI, NDBI, Wetlands, Coastline detection</p></div>
-                <div class="desc-card"><i class="fas fa-road"></i><h3>🚗 Transportation Networks</h3><p>Roads, Railways, Metro, Tram, Bus, Cycling</p></div>
-                <div class="desc-card"><i class="fas fa-chart-line"></i><h3>📈 Climate Intelligence</h3><p>Temperature projections, Sea level rise scenarios</p></div>
-                <div class="desc-card"><i class="fas fa-moon"></i><h3>🌙 Nighttime Analytics</h3><p>VIIRS Lights, Urban Heat Island, Light Pollution</p></div>
-                <div class="desc-card"><i class="fas fa-microchip"></i><h3>📡 IoT & Export</h3><p>Real-time sensors, PNG export, CSV data, Coordinates</p></div>
+            <div class="description-section">
+                <p><i class="fas fa-satellite"></i> <strong>GeoInzicht Pro</strong> is a professional geospatial intelligence platform for the Netherlands, integrating Google Earth Engine, real-time IoT sensors, and INSPIRE-compliant datasets. The platform provides comprehensive analysis of land surface temperature, vegetation health, water resources, terrain modeling, transportation networks, nighttime lights, and climate trends.</p>
+                <p><i class="fas fa-chart-line"></i> With over 50 analysis layers including NDVI, LST, DEM, land cover classification, and 7 dedicated transportation layers (roads, railways, metro, tram, bus, cycling, transport hubs), GeoInzicht Pro delivers actionable insights for environmental monitoring, urban planning, and climate resilience.</p>
+                <p><i class="fas fa-film"></i> The platform also features time-series animations showing vegetation and temperature changes over the past decade, helping researchers and decision-makers understand long-term environmental patterns.</p>
             </div>
             
-            <!-- Basemap Selection Section -->
             <div class="basemap-section">
-                <h3><i class="fas fa-map"></i> Select Your Base Map <span style="color:#ef4444; font-size:0.7rem;">(Required)</span></h3>
-                <div class="basemap-grid" id="basemapGrid">
+                <h3><i class="fas fa-map"></i> Select Your Base Map</h3>
+                <div class="basemap-grid" id="heroBasemapGrid">
                     <div class="basemap-card" data-basemap="osm"><i class="fas fa-map"></i><h4>OpenStreetMap</h4><p>Standard street map</p></div>
-                    <div class="basemap-card" data-basemap="satellite"><i class="fas fa-satellite"></i><h4>Satellite</h4><p>USGS Imagery</p></div>
-                    <div class="basemap-card" data-basemap="topography"><i class="fas fa-mountain"></i><h4>Topography</h4><p>USGS Topo Map</p></div>
-                    <div class="basemap-card" data-basemap="streets"><i class="fas fa-road"></i><h4>OSM Bright</h4><p>Detailed streets</p></div>
-                    <div class="basemap-card" data-basemap="humanitarian"><i class="fas fa-hands-helping"></i><h4>Humanitarian</h4><p>HOT style</p></div>
-                    <div class="basemap-card" data-basemap="stamen"><i class="fas fa-palette"></i><h4>Stamen Terrain</h4><p>Beautiful terrain</p></div>
+                    <div class="basemap-card" data-basemap="satellite"><i class="fas fa-satellite"></i><h4>Satellite</h4><p>USGS Satellite Imagery</p></div>
+                    <div class="basemap-card" data-basemap="topography"><i class="fas fa-mountain"></i><h4>Topography</h4><p>USGS Topographic Map</p></div>
+                    <div class="basemap-card" data-basemap="streets"><i class="fas fa-road"></i><h4>OSM Bright</h4><p>Detailed street map</p></div>
+                    <div class="basemap-card" data-basemap="humanitarian"><i class="fas fa-hands-helping"></i><h4>Humanitarian</h4><p>HOT style map</p></div>
+                    <div class="basemap-card" data-basemap="stamen"><i class="fas fa-palette"></i><h4>Stamen Terrain</h4><p>Beautiful terrain styling</p></div>
                 </div>
             </div>
             
@@ -409,7 +264,7 @@
                 <div class="stat-item"><div class="stat-number">50+</div><div class="stat-label">Analysis Layers</div></div>
                 <div class="stat-item"><div class="stat-number">7</div><div class="stat-label">Transport Layers</div></div>
                 <div class="stat-item"><div class="stat-number">6</div><div class="stat-label">IoT Sensors</div></div>
-                <div class="stat-item"><div class="stat-number">100%</div><div class="stat-label">INSPIRE Compliant</div></div>
+                <div class="stat-item"><div class="stat-number">10+</div><div class="stat-label">Animation Years</div></div>
             </div>
             
             <button class="enter-btn" onclick="confirmBasemapAndEnter()"><i class="fas fa-arrow-right"></i> Enter Platform</button>
@@ -418,25 +273,42 @@
     
     <!-- Header -->
     <div class="header">
-        <div class="logo">
-            <div class="logo-icon"><i class="fas fa-cube"></i></div>
-            <div class="logo-text">
-                <h1>GeoInzicht Pro</h1>
-                <p>Advanced Geospatial Intelligence | 50+ Professional Layers</p>
-            </div>
-        </div>
+        <div class="logo"><div class="logo-icon"><i class="fas fa-cube"></i></div><div class="logo-text"><h1>GeoInzicht Pro</h1><p>Advanced Geospatial Intelligence | 50+ Layers</p></div></div>
         <div class="header-buttons">
             <div class="basemap-btn" onclick="showBasemapSelector()"><i class="fas fa-map"></i> Change Basemap</div>
-            <div class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-layer-group"></i> Data Catalogus <i class="fas fa-bars"></i></div>
+            <div class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-layer-group"></i> Data Catalogus</div>
         </div>
     </div>
     
-    <!-- Basemap Selector Modal (Re-openable) -->
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="category-tabs" id="categoryTabs"></div>
+        <div class="layer-grid" id="layerGrid"></div>
+        <div class="active-layers"><h4 style="color:#38bdf8; font-size:0.7rem;">Active Layers (<span id="layerCount">0</span>)</h4><div id="activeLayerList"></div></div>
+    </div>
+    <div class="toggle-btn" onclick="toggleSidebar()"><i class="fas fa-chevron-left" id="toggleIcon"></i></div>
+    
+    <!-- Enhanced Legend Panel -->
+    <div class="legend-panel" id="legendPanel">
+        <div class="legend-header">
+            <h4><i class="fas fa-info-circle"></i> Layer Information</h4>
+            <button class="legend-close" onclick="closeLegend()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="legend-content" id="legendContent"></div>
+    </div>
+    
+    <!-- Animation Modal -->
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="animation-modal" id="animationModal">
+        <div class="modal-header"><h3 id="modalTitle">Animation</h3><button class="close-btn" onclick="closeAnimationModal()"><i class="fas fa-times"></i></button></div>
+        <div class="modal-body"><div class="gif-container"><img id="animationGif" src=""></div><div id="animationInfo" style="margin-top:15px; color:#94a3b8; font-size:0.7rem;"></div></div>
+    </div>
+    
+    <!-- Basemap Modal -->
     <div class="basemap-modal" id="basemapModal">
         <div class="basemap-container">
             <h2><i class="fas fa-map"></i> Change Base Map</h2>
-            <p>Select a different background map for your analysis</p>
-            <div class="basemap-options" id="modalBasemapOptions">
+            <div class="basemap-options" id="basemapOptions">
                 <div class="basemap-opt" data-basemap="osm"><i class="fas fa-map"></i><h4>OpenStreetMap</h4></div>
                 <div class="basemap-opt" data-basemap="satellite"><i class="fas fa-satellite"></i><h4>Satellite</h4></div>
                 <div class="basemap-opt" data-basemap="topography"><i class="fas fa-mountain"></i><h4>Topography</h4></div>
@@ -444,163 +316,395 @@
                 <div class="basemap-opt" data-basemap="humanitarian"><i class="fas fa-hands-helping"></i><h4>Humanitarian</h4></div>
                 <div class="basemap-opt" data-basemap="stamen"><i class="fas fa-palette"></i><h4>Stamen Terrain</h4></div>
             </div>
-            <div class="modal-buttons">
-                <button class="apply-btn" onclick="changeBasemap()"><i class="fas fa-check"></i> Apply</button>
-                <button class="cancel-btn" onclick="closeBasemapModal()"><i class="fas fa-times"></i> Cancel</button>
-            </div>
+            <div style="display:flex; gap:10px;"><button onclick="changeBasemap()" style="flex:1; background:linear-gradient(135deg,#38bdf8,#818cf8); border:none; padding:12px; border-radius:40px; color:white; cursor:pointer;">Apply</button><button onclick="closeBasemapModal()" style="flex:1; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); padding:12px; border-radius:40px; color:white; cursor:pointer;">Cancel</button></div>
         </div>
     </div>
     
-    <div class="sidebar" id="sidebar">
-        <div class="category-tabs" id="categoryTabs"></div>
-        <div class="layer-grid" id="layerGrid"></div>
-        <div class="active-layers"><h4 style="color:#38bdf8; font-size:0.7rem; margin-bottom:8px;"><i class="fas fa-eye"></i> Active Layers (<span id="layerCount">0</span>)</h4><div id="activeLayerList"></div></div>
-    </div>
-    <div class="toggle-btn" onclick="toggleSidebar()"><i class="fas fa-chevron-left" id="toggleIcon"></i></div>
-    
-    <div class="footer">
-        <div class="footer-section">© 2025 GeoInzicht Pro | Created by Ghulam Abbas Zafari</div>
-        <div class="footer-section"><i class="fas fa-envelope"></i> ghulamabbas.zafari@gmail.com | <i class="fab fa-linkedin"></i> ghulam-abbas-zafari</div>
-        <div class="footer-section"><i class="fas fa-map-marker-alt"></i> Milan, Italy | <i class="fas fa-globe"></i> Earth Observation & Remote Sensing</div>
-    </div>
-    
-    <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg">Ready</span></div>
-    <div class="loading-overlay" id="loading"><div class="loading-content"><div class="spinner"></div><div id="loadingMsg">Processing...</div></div></div>
+    <div class="footer"><p>© 2025 GeoInzicht Pro | Created by Ghulam Abbas Zafari | Earth Observation & Remote Sensing | Netherlands</p></div>
+    <div class="toast" id="toast"><span id="toastMsg"></span></div>
+    <div class="loading-overlay" id="loading"><div class="spinner"></div><div id="loadingMsg">Loading...</div></div>
 
     <script>
-        // Base Map Configurations
+        // Layer Legend Database - Enhanced with detailed information
+        const layerLegends = {
+            lst: { title: "🌡️ Land Surface Temperature", desc: "Measures the temperature of the Earth's surface using thermal infrared bands from Landsat 8 satellites. Higher values (red) indicate warmer surfaces like urban areas, while lower values (blue) represent cooler surfaces like water bodies and forests.", colors: ["🔵 #2c7bb6 - Cool: 10-15°C", "🔷 #abd9e9 - Mild: 15-20°C", "🟡 #ffffbf - Moderate: 20-25°C", "🟠 #fdae61 - Warm: 25-30°C", "🔴 #d7191c - Hot: 30-35°C"], source: "Landsat 8 | 30m resolution | Summer composite" },
+            lulc: { title: "🗺️ Land Use/Land Cover", desc: "Classification of land surface into different types including forests, grasslands, croplands, built-up areas, and water bodies. Essential for urban planning and environmental monitoring.", colors: ["🌲 #006400 - Forests", "🌿 #8B4513 - Shrubland", "🍃 #90EE90 - Grassland", "🌾 #F5DEB3 - Cropland", "🏙️ #FF0000 - Built-up", "💧 #0000FF - Water"], source: "ESA WorldCover | 10m resolution | 2020" },
+            ndvi: { title: "🌿 NDVI - Vegetation Health", desc: "Normalized Difference Vegetation Index measures vegetation density and health. Higher values (green) indicate healthy, dense vegetation. Lower values (brown) represent bare soil, urban areas, or water.", colors: ["🟤 #8B3A3A - Barren/Urban", "🟡 #D2B48C - Sparse vegetation", "🟢 #FFFF00 - Moderate", "🌿 #90EE90 - Healthy", "🌲 #006400 - Very Healthy"], source: "Sentinel-2 | 10m resolution" },
+            
+            roads: { title: "🛣️ Road Network", desc: "Major road networks and highways detected using Sentinel-1 SAR data. Red areas indicate road corridors and transportation infrastructure across the Netherlands.", colors: ["🔴 #FF6B6B - Road corridors"], source: "Sentinel-1 SAR | 10m resolution" },
+            railways: { title: "🚂 Railway Network", desc: "Railway corridors and train lines identified using VIIRS nighttime lights and land cover classification. Shows major rail connections between cities.", colors: ["🟤 #8B4513 - Rail corridors"], source: "VIIRS + Land Cover | 500m resolution" },
+            metro: { title: "🚇 Metro/Subway", desc: "Underground and metro lines in urban areas, identified through high-density urban classification. Shows rapid transit networks in major cities.", colors: ["🟡 #FFD700 - Metro corridors"], source: "Urban classification | VIIRS" },
+            tram: { title: "🚊 Tram/Light Rail", desc: "Tram and light rail networks serving urban and suburban areas. Provides sustainable public transportation options.", colors: ["🩷 #FF69B4 - Tram corridors"], source: "Urban transit classification" },
+            bus: { title: "🚌 Bus Network", desc: "Bus routes and coverage areas in urban and suburban regions. Essential for public transportation planning.", colors: ["💙 #87CEEB - Bus coverage"], source: "Urban density analysis" },
+            cycling: { title: "🚲 Cycling Network", desc: "Dedicated bike paths and cycling infrastructure across the Netherlands, known for its extensive cycling network.", colors: ["💚 #32CD32 - Cycling paths"], source: "Sentinel-2 + Green corridors" },
+            transport_hubs: { title: "🚉 Transport Hubs", desc: "Major transportation hubs including train stations, airports, and bus terminals. Key nodes in the transportation network.", colors: ["❤️ #DC143C - Transport hubs"], source: "VIIRS + Population density" },
+            
+            elevation: { title: "⛰️ Digital Elevation Model", desc: "Shows the elevation of the Earth's surface above sea level. Lower elevations (green) represent lowlands, while higher elevations (brown/white) represent hills and elevated areas.", colors: ["💚 #006400 - Low: 0-50m", "🍃 #90EE90 - 50-100m", "🟡 #FFFF00 - 100-150m", "🟤 #D2B48C - 150-200m", "🤎 #8B4513 - 200-250m", "⬜ #FFFFFF - High: 250-322m"], source: "SRTM | 30m resolution" },
+            slope: { title: "📐 Slope Map", desc: "Shows the steepness of terrain measured in degrees. Important for identifying areas prone to erosion, landslides, or suitable for construction.", colors: ["🔵 #4575b4 - Flat: 0-5°", "💙 #91bfdb - Gentle: 5-10°", "🟡 #ffffbf - Moderate: 10-15°", "🟠 #fc8d59 - Steep: 15-20°", "🔴 #d73027 - Very Steep: 20-30°"], source: "Derived from SRTM DEM" },
+            aspect: { title: "🧭 Aspect Map", desc: "Shows the direction that slopes face. Important for understanding solar exposure, wind patterns, and ecological conditions.", colors: ["🔴 North", "🟠 Northeast", "🟡 East", "🟢 Southeast", "🔵 South", "🟣 Southwest", "🩵 West", "🟤 Northwest"], source: "Derived from SRTM DEM" },
+            hillshade: { title: "🌄 Hillshade", desc: "Creates a 3D-like visualization of terrain by simulating sunlight and shadows. Helps understand topographic features.", colors: ["⬛ Black → White (Shadow → Light)"], source: "Derived from SRTM DEM" },
+            
+            water: { title: "💧 Water Bodies", desc: "Shows permanent and seasonal water bodies including lakes, rivers, and reservoirs. Essential for water resource management.", colors: ["⬜ #ffffff - No water", "💙 #0000ff - Water occurrence"], source: "JRC Global Surface Water" },
+            coastline: { title: "🏖️ Coastline", desc: "Shows the Dutch coastline and water boundaries. Critical for coastal management and marine spatial planning.", colors: ["💙 #00BFFF - Coastline"], source: "JRC Global Surface Water" },
+            wetlands: { title: "🌿 Wetlands", desc: "Identifies marsh areas, swamps, and other wetland ecosystems important for biodiversity and water purification.", colors: ["💙 #4A90E2 - Wetlands"], source: "ESA WorldCover" },
+            ndwi: { title: "💧 NDWI - Water Index", desc: "Normalized Difference Water Index highlights water bodies. Positive values (blue) indicate water, negative values indicate land.", colors: ["🤎 #8B4513 - Land", "⬜ #FFFFFF - Transition", "💙 #0000FF - Water"], source: "Sentinel-2 | 10m resolution" },
+            ndbi: { title: "🏙️ NDBI - Urban Index", desc: "Normalized Difference Built-up Index highlights urban and built-up areas. Higher values (red) indicate denser urban development.", colors: ["💚 #228B22 - Vegetation", "🟡 #FFFF00 - Transition", "🔴 #FF0000 - Urban/Built-up"], source: "Landsat 8 | 30m resolution" },
+            treecover: { title: "🌳 Tree Cover Density", desc: "Shows the percentage of tree canopy coverage per pixel. Higher values (green) indicate denser forest cover.", colors: ["⬜ #ffffff - 0%", "💚 #228b22 - 100%"], source: "Hansen Global Forest Change" },
+            
+            nightlights: { title: "🌙 Nighttime Lights", desc: "Shows artificial light intensity at night. Brighter areas (yellow/white) indicate higher levels of urban development and economic activity.", colors: ["⬛ #000000 - No lights", "🟣 #1a0a2e - Rural", "🟣 #3d1c5a - Low", "🟣 #7b2d8e - Medium", "🔴 #b83c9e - High", "🟡 #ffcc33 - Very High", "⬜ #ffffff - Urban core"], source: "VIIRS DNB | 500m resolution" },
+            urban_heat_island: { title: "🔥 Urban Heat Island", desc: "Shows temperature differences between urban areas and surrounding rural areas. Cities are typically warmer due to human activities and infrastructure.", colors: ["🔵 #2c7bb6 - Cool", "💙 #abd9e9 - Mild", "🟡 #ffffbf - Moderate", "🟠 #fdae61 - Warm", "🔴 #d7191c - Hot", "🔴 #7a0177 - Extreme"], source: "Landsat 8 + Land Cover" },
+            light_pollution: { title: "💡 Light Pollution", desc: "Measures artificial sky brightness and light pollution levels. Higher levels indicate more severe light pollution affecting astronomy and ecosystems.", colors: ["⬛ #000000 - Dark", "🟣 #1a0a2e - Low", "🟣 #4a1a6a - Moderate", "🔴 #8a3a9e - High", "🟡 #ffaa44 - Severe"], source: "VIIRS DNB" },
+            population_density: { title: "👥 Population Density", desc: "Shows population distribution in people per square kilometer. Higher densities (dark red) indicate major urban centers.", colors: ["🟡 #ffffcc - Low: 0-200", "💚 #a1dab4 - 200-500", "💙 #41b6c4 - 500-1000", "🔵 #2c7fb8 - 1000-2000", "🟣 #253494 - 2000-5000", "🔴 #800026 - High: 5000+"], source: "WorldPop" }
+        };
+        
+        // Basemap configurations
         const basemaps = {
             osm: new ol.layer.Tile({ source: new ol.source.OSM(), visible: true }),
-            satellite: new ol.layer.Tile({ source: new ol.source.TileWMS({ url: 'https://basemap.nationalmap.gov/arcgis/services/USGSImageryOnly/MapServer/WmsServer', params: { LAYERS: '0', TILED: true, FORMAT: 'image/png' }, crossOrigin: 'Anonymous' }), visible: false }),
-            topography: new ol.layer.Tile({ source: new ol.source.TileWMS({ url: 'https://basemap.nationalmap.gov/arcgis/services/USGSTopo/MapServer/WmsServer', params: { LAYERS: '0', TILED: true, FORMAT: 'image/png' }, crossOrigin: 'Anonymous' }), visible: false }),
+            satellite: new ol.layer.Tile({ source: new ol.source.TileWMS({ url: 'https://basemap.nationalmap.gov/arcgis/services/USGSImageryOnly/MapServer/WmsServer', params: { LAYERS: '0', TILED: true }, crossOrigin: 'Anonymous' }), visible: false }),
+            topography: new ol.layer.Tile({ source: new ol.source.TileWMS({ url: 'https://basemap.nationalmap.gov/arcgis/services/USGSTopo/MapServer/WmsServer', params: { LAYERS: '0', TILED: true }, crossOrigin: 'Anonymous' }), visible: false }),
             streets: new ol.layer.Tile({ source: new ol.source.TileWMS({ url: 'https://tiles.stadiamaps.com/tiles/osm_bright/{z}/{x}/{y}{r}.png', params: {}, crossOrigin: 'Anonymous' }), visible: false }),
             humanitarian: new ol.layer.Tile({ source: new ol.source.TileWMS({ url: 'https://tiles.stadiamaps.com/tiles/hot/{z}/{x}/{y}{r}.png', params: {}, crossOrigin: 'Anonymous' }), visible: false }),
             stamen: new ol.layer.Tile({ source: new ol.source.TileWMS({ url: 'https://tiles.stadiamaps.com/tiles/stamen_terrain/{z}/{x}/{y}{r}.png', params: {}, crossOrigin: 'Anonymous' }), visible: false })
         };
         
-        let selectedBasemap = 'osm';
         let currentBasemapLayer = basemaps.osm;
-        let modalSelectedBasemap = 'osm';
+        let selectedBasemap = 'osm';
+        let heroSelectedBasemap = 'osm';
         
-        const map = new ol.Map({
-            target: 'map',
-            layers: [basemaps.osm],
-            view: new ol.View({ center: ol.proj.fromLonLat([4.8952, 52.3702]), zoom: 9 })
-        });
+        const map = new ol.Map({ target: 'map', layers: [basemaps.osm], view: new ol.View({ center: ol.proj.fromLonLat([4.8952, 52.3702]), zoom: 9 }) });
         
-        // Hero section basemap selection
-        let selectedHeroBasemap = 'osm';
-        document.querySelectorAll('#basemapGrid .basemap-card').forEach(opt => {
-            opt.addEventListener('click', function() {
-                document.querySelectorAll('#basemapGrid .basemap-card').forEach(o => o.classList.remove('selected'));
-                this.classList.add('selected');
-                selectedHeroBasemap = this.dataset.basemap;
-            });
+        map.on('moveend', () => { const c = ol.proj.toLonLat(map.getView().getCenter()); document.getElementById('coords').innerHTML = `📍 ${c[0].toFixed(2)}°, ${c[1].toFixed(2)}°`; });
+        
+        // Hero basemap selection
+        document.querySelectorAll('#heroBasemapGrid .basemap-card').forEach(opt => {
+            opt.onclick = () => { document.querySelectorAll('#heroBasemapGrid .basemap-card').forEach(o=>o.classList.remove('selected')); opt.classList.add('selected'); heroSelectedBasemap = opt.dataset.basemap; };
         });
         
         function confirmBasemapAndEnter() {
             map.removeLayer(currentBasemapLayer);
-            currentBasemapLayer = basemaps[selectedHeroBasemap];
+            currentBasemapLayer = basemaps[heroSelectedBasemap];
             currentBasemapLayer.setVisible(true);
             map.addLayer(currentBasemapLayer);
-            selectedBasemap = selectedHeroBasemap;
+            selectedBasemap = heroSelectedBasemap;
             document.getElementById('heroSection').classList.add('hidden');
-            showToast(`✓ ${selectedHeroBasemap.charAt(0).toUpperCase() + selectedHeroBasemap.slice(1)} map loaded`);
+            showToast(`✓ ${heroSelectedBasemap} map loaded`);
         }
         
-        // Modal basemap selection
-        function showBasemapSelector() {
-            document.getElementById('basemapModal').style.display = 'flex';
-            document.querySelectorAll('.basemap-opt').forEach(opt => {
-                if (opt.dataset.basemap === selectedBasemap) {
-                    opt.style.borderColor = '#38bdf8';
-                    opt.style.background = 'rgba(56,189,248,0.15)';
-                } else {
-                    opt.style.borderColor = 'rgba(56,189,248,0.2)';
-                    opt.style.background = 'rgba(255,255,255,0.05)';
-                }
-            });
-        }
-        
-        function closeBasemapModal() {
-            document.getElementById('basemapModal').style.display = 'none';
-        }
-        
-        document.querySelectorAll('.basemap-opt').forEach(opt => {
-            opt.addEventListener('click', function() {
-                document.querySelectorAll('.basemap-opt').forEach(o => {
-                    o.style.borderColor = 'rgba(56,189,248,0.2)';
-                    o.style.background = 'rgba(255,255,255,0.05)';
-                });
-                this.style.borderColor = '#38bdf8';
-                this.style.background = 'rgba(56,189,248,0.15)';
-                modalSelectedBasemap = this.dataset.basemap;
-            });
-        });
-        
+        // Basemap functions
+        function showBasemapSelector() { document.getElementById('basemapModal').style.display = 'flex'; }
+        function closeBasemapModal() { document.getElementById('basemapModal').style.display = 'none'; }
         function changeBasemap() {
+            let selected = document.querySelector('.basemap-opt.selected')?.dataset.basemap || 'osm';
             map.removeLayer(currentBasemapLayer);
-            currentBasemapLayer = basemaps[modalSelectedBasemap];
+            currentBasemapLayer = basemaps[selected];
             currentBasemapLayer.setVisible(true);
             map.addLayer(currentBasemapLayer);
-            selectedBasemap = modalSelectedBasemap;
+            selectedBasemap = selected;
             closeBasemapModal();
-            showToast(`✓ Basemap changed to ${modalSelectedBasemap}`);
+            showToast(`✓ Basemap changed to ${selected}`);
+        }
+        document.querySelectorAll('.basemap-opt').forEach(opt => { opt.onclick = () => { document.querySelectorAll('.basemap-opt').forEach(o=>o.classList.remove('selected')); opt.classList.add('selected'); }; });
+        
+        // Enhanced Legend function
+        function showLegend(layerName, endpoint) {
+            // Default legend for all layers
+            let titleText = layerName;
+            let descText = "Professional geospatial layer for the Netherlands using satellite Earth observation data. Click on layer cards to load and visualize different environmental, transportation, and climate datasets.";
+            let sourceText = "Earth Engine / Satellite Imagery";
+            let colorsHtml = '<div class="legend-colors"><div class="legend-color-item"><div class="legend-color-box" style="background: linear-gradient(90deg, #2c7bb6, #abd9e9, #ffffbf, #fdae61, #d7191c); width: 100%; height: 20px; border-radius: 4px;"></div><span class="legend-color-label">Low → High Intensity</span></div></div>';
+            
+            // Specific legends for Climate layers
+            if (endpoint === 'lst') {
+                titleText = "🌡️ Land Surface Temperature";
+                descText = "Measures the temperature of the Earth's surface using thermal infrared bands from Landsat 8 satellites. Higher values (red) indicate warmer surfaces like urban areas, while lower values (blue) represent cooler surfaces like water bodies and forests.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #2c7bb6"></div><span class="legend-color-label">Cool: 10-15°C</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #abd9e9"></div><span class="legend-color-label">Mild: 15-20°C</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #ffffbf"></div><span class="legend-color-label">Moderate: 20-25°C</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #fdae61"></div><span class="legend-color-label">Warm: 25-30°C</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #d7191c"></div><span class="legend-color-label">Hot: 30-35°C</span></div></div>';
+                sourceText = "Landsat 8 | 30m resolution | Summer composite";
+            } 
+            else if (endpoint === 'ndvi') {
+                titleText = "🌿 NDVI - Vegetation Health";
+                descText = "Normalized Difference Vegetation Index measures vegetation density and health. Higher values (green) indicate healthy, dense vegetation. Lower values (brown) represent bare soil, urban areas, or water.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #8B3A3A"></div><span class="legend-color-label">Barren/Urban</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #D2B48C"></div><span class="legend-color-label">Sparse vegetation</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FFFF00"></div><span class="legend-color-label">Moderate vegetation</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #90EE90"></div><span class="legend-color-label">Healthy vegetation</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #006400"></div><span class="legend-color-label">Very healthy vegetation</span></div></div>';
+                sourceText = "Sentinel-2 | 10m resolution";
+            }
+            else if (endpoint === 'lulc') {
+                titleText = "🗺️ Land Use/Land Cover";
+                descText = "Classification of land surface into different types including forests, grasslands, croplands, built-up areas, and water bodies.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #006400"></div><span class="legend-color-label">Forests</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #8B4513"></div><span class="legend-color-label">Shrubland</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #90EE90"></div><span class="legend-color-label">Grassland</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #F5DEB3"></div><span class="legend-color-label">Cropland</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FF0000"></div><span class="legend-color-label">Built-up</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #0000FF"></div><span class="legend-color-label">Water</span></div></div>';
+                sourceText = "ESA WorldCover | 10m resolution | 2020";
+            }
+            // Terrain layers
+            else if (endpoint === 'elevation') {
+                titleText = "⛰️ Digital Elevation Model";
+                descText = "Shows the elevation of the Earth's surface above sea level. Lower elevations (green) represent lowlands, while higher elevations (brown/white) represent hills and elevated areas.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #006400"></div><span class="legend-color-label">Low: 0-50m</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #90EE90"></div><span class="legend-color-label">50-100m</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FFFF00"></div><span class="legend-color-label">100-150m</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #D2B48C"></div><span class="legend-color-label">150-200m</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #8B4513"></div><span class="legend-color-label">200-250m</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FFFFFF"></div><span class="legend-color-label">High: 250-322m</span></div></div>';
+                sourceText = "SRTM | 30m resolution";
+            }
+            else if (endpoint === 'slope') {
+                titleText = "📐 Slope Map";
+                descText = "Shows the steepness of terrain measured in degrees. Important for identifying areas prone to erosion or suitable for construction.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #4575b4"></div><span class="legend-color-label">Flat: 0-5°</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #91bfdb"></div><span class="legend-color-label">Gentle: 5-10°</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #ffffbf"></div><span class="legend-color-label">Moderate: 10-15°</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #fc8d59"></div><span class="legend-color-label">Steep: 15-20°</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #d73027"></div><span class="legend-color-label">Very Steep: 20-30°</span></div></div>';
+                sourceText = "Derived from SRTM DEM";
+            }
+            else if (endpoint === 'hillshade') {
+                titleText = "🌄 Hillshade";
+                descText = "Creates a 3D-like visualization of terrain by simulating sunlight and shadows. Helps understand topographic features.";
+                colorsHtml = '<div class="legend-colors"><div class="legend-color-item"><div class="legend-color-box" style="background: linear-gradient(90deg, #000000, #FFFFFF); width: 100%; height: 20px; border-radius: 4px;"></div><span class="legend-color-label">Shadow → Light</span></div></div>';
+                sourceText = "Derived from SRTM DEM";
+            }
+            // Nighttime layers
+            else if (endpoint === 'nightlights') {
+                titleText = "🌙 Nighttime Lights";
+                descText = "Shows artificial light intensity at night. Brighter areas (yellow/white) indicate higher levels of urban development and economic activity.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #000000"></div><span class="legend-color-label">No lights</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #1a0a2e"></div><span class="legend-color-label">Rural areas</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #7b2d8e"></div><span class="legend-color-label">Suburban areas</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #ffcc33"></div><span class="legend-color-label">Urban centers</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #ffffff"></div><span class="legend-color-label">City cores</span></div></div>';
+                sourceText = "VIIRS DNB | 500m resolution";
+            }
+            else if (endpoint === 'urban-heat-island') {
+                titleText = "🔥 Urban Heat Island";
+                descText = "Shows temperature differences between urban areas and surrounding rural areas. Cities are typically warmer due to human activities and infrastructure.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #2c7bb6"></div><span class="legend-color-label">Cooler areas</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #ffffbf"></div><span class="legend-color-label">Transition zones</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #d7191c"></div><span class="legend-color-label">Urban heat islands</span></div></div>';
+                sourceText = "Landsat 8 + Land Cover";
+            }
+            else if (endpoint === 'light-pollution') {
+                titleText = "💡 Light Pollution";
+                descText = "Measures artificial sky brightness and light pollution levels. Higher levels indicate more severe light pollution affecting astronomy and ecosystems.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #000000"></div><span class="legend-color-label">Dark skies</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #1a0a2e"></div><span class="legend-color-label">Low pollution</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #8a3a9e"></div><span class="legend-color-label">Moderate pollution</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #ffaa44"></div><span class="legend-color-label">Severe pollution</span></div></div>';
+                sourceText = "VIIRS DNB";
+            }
+            else if (endpoint === 'population-density') {
+                titleText = "👥 Population Density";
+                descText = "Shows population distribution in people per square kilometer. Higher densities (dark red) indicate major urban centers.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #ffffcc"></div><span class="legend-color-label">Low: 0-200</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #a1dab4"></div><span class="legend-color-label">200-500</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #41b6c4"></div><span class="legend-color-label">500-1000</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #2c7fb8"></div><span class="legend-color-label">1000-2000</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #253494"></div><span class="legend-color-label">2000-5000</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #800026"></div><span class="legend-color-label">High: 5000+</span></div></div>';
+                sourceText = "WorldPop | 100m resolution";
+            }
+            // Water layers
+            else if (endpoint === 'water' || endpoint === 'coastline') {
+                titleText = endpoint === 'water' ? "💧 Water Bodies" : "🏖️ Coastline";
+                descText = endpoint === 'water' ? "Shows permanent and seasonal water bodies including lakes, rivers, and reservoirs." : "Shows the Dutch coastline and water boundaries.";
+                colorsHtml = '<div class="legend-colors"><div class="legend-color-item"><div class="legend-color-box" style="background: #0000ff"></div><span class="legend-color-label">Water / Coastline</span></div></div>';
+                sourceText = "JRC Global Surface Water";
+            }
+            else if (endpoint === 'wetlands') {
+                titleText = "🌿 Wetlands";
+                descText = "Identifies marsh areas, swamps, and other wetland ecosystems important for biodiversity.";
+                colorsHtml = '<div class="legend-colors"><div class="legend-color-item"><div class="legend-color-box" style="background: #4A90E2"></div><span class="legend-color-label">Wetland areas</span></div></div>';
+                sourceText = "ESA WorldCover";
+            }
+            // TRANSPORTATION LAYERS - Specific legends for each
+            else if (endpoint === 'roads') {
+                titleText = "🛣️ Road Network";
+                descText = "Major road networks and highways detected using Sentinel-1 SAR data. Red areas indicate road corridors and transportation infrastructure across the Netherlands, including highways, main roads, and urban streets.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FF6B6B"></div><span class="legend-color-label">Highways & Major Roads</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FF9999"></div><span class="legend-color-label">Secondary Roads</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FFCCCC"></div><span class="legend-color-label">Local Streets</span></div></div>';
+                sourceText = "Sentinel-1 SAR | 10m resolution | 2023 data";
+            }
+            else if (endpoint === 'railways') {
+                titleText = "🚂 Railway Network";
+                descText = "Railway corridors and train lines identified using VIIRS nighttime lights and land cover classification. Shows major rail connections between cities, high-speed lines, and regional train routes.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #8B4513"></div><span class="legend-color-label">High-speed rail</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #CD853F"></div><span class="legend-color-label">Intercity lines</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #DEB887"></div><span class="legend-color-label">Regional lines</span></div></div>';
+                sourceText = "VIIRS + Land Cover | 500m resolution";
+            }
+            else if (endpoint === 'metro') {
+                titleText = "🚇 Metro/Subway Network";
+                descText = "Underground and metro lines in urban areas, identified through high-density urban classification. Shows rapid transit networks serving major Dutch cities including Amsterdam, Rotterdam, and The Hague.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FFD700"></div><span class="legend-color-label">Metro lines</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FFEC8B"></div><span class="legend-color-label">Metro stations</span></div></div>';
+                sourceText = "Urban classification | VIIRS nightlights";
+            }
+            else if (endpoint === 'tram') {
+                titleText = "🚊 Tram/Light Rail Network";
+                descText = "Tram and light rail networks serving urban and suburban areas. Provides sustainable public transportation options for daily commuting within cities.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FF69B4"></div><span class="legend-color-label">Tram lines</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FFB6C1"></div><span class="legend-color-label">Tram stops</span></div></div>';
+                sourceText = "Urban transit classification | 10m resolution";
+            }
+            else if (endpoint === 'bus') {
+                titleText = "🚌 Bus Network";
+                descText = "Bus routes and coverage areas in urban and suburban regions. Essential for public transportation planning and accessibility analysis.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #87CEEB"></div><span class="legend-color-label">Bus routes</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #B0E0E6"></div><span class="legend-color-label">Bus stops</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #E0FFFF"></div><span class="legend-color-label">Coverage areas</span></div></div>';
+                sourceText = "Urban density analysis | OpenStreetMap derived";
+            }
+            else if (endpoint === 'cycling') {
+                titleText = "🚲 Cycling Network";
+                descText = "Dedicated bike paths and cycling infrastructure across the Netherlands, known for its extensive cycling network. Shows bike lanes, cycle highways, and recreational paths.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #32CD32"></div><span class="legend-color-label">Cycle highways</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #66FF66"></div><span class="legend-color-label">Local bike paths</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #99FF99"></div><span class="legend-color-label">Recreational routes</span></div></div>';
+                sourceText = "Sentinel-2 + Green corridor analysis";
+            }
+            else if (endpoint === 'transport-hubs') {
+                titleText = "🚉 Transport Hubs";
+                descText = "Major transportation hubs including train stations, airports, and bus terminals. Key nodes in the transportation network connecting different modes of travel.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #DC143C"></div><span class="legend-color-label">Major hubs</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FF4444"></div><span class="legend-color-label">Regional hubs</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FF6666"></div><span class="legend-color-label">Local stations</span></div></div>';
+                sourceText = "VIIRS + Population density analysis";
+            }
+            // Water indices
+            else if (endpoint === 'ndwi') {
+                titleText = "💧 NDWI - Water Index";
+                descText = "Normalized Difference Water Index highlights water bodies. Positive values (blue) indicate water, negative values indicate land.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #8B4513"></div><span class="legend-color-label">Land</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FFFFFF"></div><span class="legend-color-label">Transition</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #0000FF"></div><span class="legend-color-label">Water bodies</span></div></div>';
+                sourceText = "Sentinel-2 | 10m resolution";
+            }
+            else if (endpoint === 'ndbi') {
+                titleText = "🏙️ NDBI - Urban Index";
+                descText = "Normalized Difference Built-up Index highlights urban and built-up areas. Higher values (red) indicate denser urban development.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #228B22"></div><span class="legend-color-label">Vegetation</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FFFF00"></div><span class="legend-color-label">Transition</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #FF0000"></div><span class="legend-color-label">Urban/Built-up</span></div></div>';
+                sourceText = "Landsat 8 | 30m resolution";
+            }
+            else if (endpoint === 'treecover') {
+                titleText = "🌳 Tree Cover Density";
+                descText = "Shows the percentage of tree canopy coverage per pixel. Higher values (green) indicate denser forest cover.";
+                colorsHtml = '<div class="legend-colors">' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #ffffff"></div><span class="legend-color-label">0% (No cover)</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #90EE90"></div><span class="legend-color-label">50% (Moderate)</span></div>' +
+                    '<div class="legend-color-item"><div class="legend-color-box" style="background: #228b22"></div><span class="legend-color-label">100% (Dense forest)</span></div></div>';
+                sourceText = "Hansen Global Forest Change";
+            }
+            // Default for any other layers
+            else {
+                // For any other layers, show a meaningful default
+                if (layerName.includes("Aspect")) {
+                    titleText = "🧭 Aspect Map";
+                    descText = "Shows the direction that slopes face. Important for understanding solar exposure, wind patterns, and ecological conditions.";
+                    colorsHtml = '<div class="legend-colors">' +
+                        '<div class="legend-color-item"><div class="legend-color-box" style="background: #d73027"></div><span class="legend-color-label">North (0°)</span></div>' +
+                        '<div class="legend-color-item"><div class="legend-color-box" style="background: #fc8d59"></div><span class="legend-color-label">East (90°)</span></div>' +
+                        '<div class="legend-color-item"><div class="legend-color-box" style="background: #ffffbf"></div><span class="legend-color-label">South (180°)</span></div>' +
+                        '<div class="legend-color-item"><div class="legend-color-box" style="background: #74add1"></div><span class="legend-color-label">West (270°)</span></div></div>';
+                    sourceText = "Derived from SRTM DEM";
+                } else {
+                    colorsHtml = '<div class="legend-colors"><div class="legend-color-item"><div class="legend-color-box" style="background: linear-gradient(90deg, #2c7bb6, #abd9e9, #ffffbf, #fdae61, #d7191c); width: 100%; height: 20px; border-radius: 4px;"></div><span class="legend-color-label">Low → High Intensity</span></div></div>';
+                }
+            }
+            
+            document.getElementById('legendContent').innerHTML = `
+                <div class="legend-title"><i class="fas fa-info-circle"></i> ${titleText}</div>
+                <div class="legend-desc">${descText}</div>
+                <div class="legend-title"><i class="fas fa-palette"></i> Color Scale</div>
+                ${colorsHtml}
+                <div class="legend-source"><i class="fas fa-database"></i> ${sourceText}</div>
+            `;
+            document.getElementById('legendPanel').classList.add('show');
+            // Legend stays visible until layer is removed
         }
         
-        map.on('moveend', () => {
-            const c = ol.proj.toLonLat(map.getView().getCenter());
-            document.getElementById('coords').innerHTML = `📍 ${c[0].toFixed(2)}°, ${c[1].toFixed(2)}° | Zoom: ${map.getView().getZoom()}`;
-        });
+        function closeLegend() { document.getElementById('legendPanel').classList.remove('show'); }
         
-        let activeLayers = [], currentCategory = 'transportation';
-        let iotInterval = null, iotChart = null, iotData = [];
-        let tempChart, seaChart;
+        // Animation variables
+        let activeLayers = [], currentCategory = 'animation';
+        let iotInterval = null, iotChart = null, iotData = [], tempChart, seaChart;
         
         const climateData = {
-            historical: { labels: ['1901', '1950', '2000', '2023'], temps: [-0.8, -0.3, 0.6, 1.4] },
-            low: { labels: ['2030', '2050', '2070', '2100'], temps: [1.2, 1.7, 1.9, 2.1] },
-            high: { labels: ['2030', '2050', '2070', '2100'], temps: [1.5, 3.0, 4.5, 5.5] },
-            seaLevel: { labels: ['2030', '2050', '2070', '2100'], low: [10, 28, 48, 70], high: [15, 45, 88, 180] }
+            historical: { labels: ['1901','1950','2000','2023'], temps: [-0.8,-0.3,0.6,1.4] },
+            low: { labels: ['2030','2050','2070','2100'], temps: [1.2,1.7,1.9,2.1] },
+            high: { labels: ['2030','2050','2070','2100'], temps: [1.5,3.0,4.5,5.5] },
+            seaLevel: { labels: ['2030','2050','2070','2100'], low: [10,28,48,70], high: [15,45,88,180] }
         };
         
         const layers = {
+            animation: [
+                { name: "🎬 NDVI Time Series Animation", type: "ndvi_gif", icon: "fa-chart-line", desc: "Vegetation health animation 2015-2024 (July composites)" },
+                { name: "🎬 LST Time Series Animation", type: "lst_gif", icon: "fa-temperature-high", desc: "Land Surface Temperature animation 2015-2023" }
+            ],
             transportation: [
-                { name: "Road Network", endpoint: "roads", icon: "fa-road", desc: "Major roads and highways from Sentinel-1 SAR" },
-                { name: "Railway Network", endpoint: "railways", icon: "fa-train", desc: "Train lines and rail corridors from VIIRS" },
-                { name: "Metro/Subway", endpoint: "metro", icon: "fa-subway", desc: "Underground and metro lines" },
-                { name: "Tram/Light Rail", endpoint: "tram", icon: "fa-street-view", desc: "Tram and light rail networks" },
-                { name: "Bus Network", endpoint: "bus", icon: "fa-bus", desc: "Bus routes and coverage areas" },
-                { name: "Cycling Network", endpoint: "cycling", icon: "fa-bicycle", desc: "Bike paths and cycling infrastructure" },
-                { name: "Transport Hubs", endpoint: "transport-hubs", icon: "fa-map-marker-alt", desc: "Stations, airports, interchanges" }
+                { name: "Road Network", endpoint: "roads", icon: "fa-road", desc: "Major roads from Sentinel-1 SAR" },
+                { name: "Railway Network", endpoint: "railways", icon: "fa-train", desc: "Train lines from VIIRS" },
+                { name: "Metro/Subway", endpoint: "metro", icon: "fa-subway", desc: "Underground lines" },
+                { name: "Tram/Light Rail", endpoint: "tram", icon: "fa-street-view", desc: "Tram networks" },
+                { name: "Bus Network", endpoint: "bus", icon: "fa-bus", desc: "Bus routes" },
+                { name: "Cycling Network", endpoint: "cycling", icon: "fa-bicycle", desc: "Bike paths" },
+                { name: "Transport Hubs", endpoint: "transport-hubs", icon: "fa-map-marker-alt", desc: "Stations, airports" }
             ],
             climate: [
-                { name: "Land Surface Temperature", endpoint: "lst", icon: "fa-temperature-high", desc: "Thermal mapping from Landsat 8", params: "year=2023&month=7" },
-                { name: "Land Use/Land Cover", endpoint: "lulc", icon: "fa-map", desc: "ESA WorldCover classification" },
-                { name: "NDVI Vegetation", endpoint: "ndvi", icon: "fa-leaf", desc: "Vegetation health index", params: "year=2023&month=6" }
+                { name: "Land Surface Temperature", endpoint: "lst", icon: "fa-temperature-high", desc: "Landsat 8 thermal", params: "year=2023&month=7" },
+                { name: "Land Use/Land Cover", endpoint: "lulc", icon: "fa-map", desc: "ESA WorldCover" },
+                { name: "NDVI Vegetation", endpoint: "ndvi", icon: "fa-leaf", desc: "Vegetation health", params: "year=2023&month=6" }
             ],
             terrain: [
-                { name: "Digital Elevation Model", endpoint: "elevation", icon: "fa-mountain", desc: "SRTM elevation data" },
-                { name: "Digital Terrain Model", endpoint: "dtm", icon: "fa-chart-line", desc: "Bare earth model" },
+                { name: "Digital Elevation Model", endpoint: "elevation", icon: "fa-mountain", desc: "SRTM data" },
                 { name: "Slope Map", endpoint: "slope", icon: "fa-chart-line", desc: "Terrain steepness" },
                 { name: "Aspect Map", endpoint: "aspect", icon: "fa-compass", desc: "Slope orientation" },
                 { name: "Hillshade", endpoint: "hillshade", icon: "fa-sun", desc: "Relief visualization" }
             ],
             water: [
-                { name: "Water Bodies", endpoint: "water", icon: "fa-droplet", desc: "Surface water occurrence" },
+                { name: "Water Bodies", endpoint: "water", icon: "fa-droplet", desc: "Surface water" },
                 { name: "Coastline", endpoint: "coastline", icon: "fa-water", desc: "Dutch coastline" },
-                { name: "Wetlands", endpoint: "wetlands", icon: "fa-leaf", desc: "Marsh and swamp areas" },
-                { name: "NDWI Water Index", endpoint: "ndwi", icon: "fa-water", desc: "Water bodies detection", params: "year=2023&month=6" },
+                { name: "Wetlands", endpoint: "wetlands", icon: "fa-leaf", desc: "Marsh areas" },
+                { name: "NDWI Water Index", endpoint: "ndwi", icon: "fa-water", desc: "Water detection", params: "year=2023&month=6" },
                 { name: "NDBI Urban Index", endpoint: "ndbi", icon: "fa-city", desc: "Built-up areas", params: "year=2023&month=6" },
-                { name: "Tree Cover", endpoint: "treecover", icon: "fa-tree", desc: "Forest canopy coverage" }
+                { name: "Tree Cover", endpoint: "treecover", icon: "fa-tree", desc: "Forest canopy" }
             ],
             nighttime: [
                 { name: "Nighttime Lights", endpoint: "nightlights", icon: "fa-moon", desc: "VIIRS urban activity" },
-                { name: "Urban Heat Island", endpoint: "urban-heat-island", icon: "fa-fire", desc: "City temperature vs rural" },
-                { name: "Light Pollution", endpoint: "light-pollution", icon: "fa-lightbulb", desc: "Artificial sky brightness" },
-                { name: "Population Density", endpoint: "population-density", icon: "fa-users", desc: "People per km²" }
+                { name: "Urban Heat Island", endpoint: "urban-heat-island", icon: "fa-fire", desc: "City temperature" },
+                { name: "Light Pollution", endpoint: "light-pollution", icon: "fa-lightbulb", desc: "Sky brightness" },
+                { name: "Population Density", endpoint: "population-density", icon: "fa-users", desc: "People/km²" }
             ],
-            iot: [{ name: "IoT Monitoring", type: "iot", icon: "fa-microchip", desc: "Real-time environmental sensors" }],
+            iot: [{ name: "IoT Monitoring", type: "iot" }],
             export: [
                 { name: "Export Map as PNG", type: "export_png", icon: "fa-camera", desc: "Save current map view" },
                 { name: "Export Layer Data", type: "export_csv", icon: "fa-file-csv", desc: "Download layer information" },
@@ -609,6 +713,7 @@
         };
         
         const categories = [
+            { id: 'animation', name: '🎬 Animations', icon: 'fa-film' },
             { id: 'transportation', name: '🚉 Transportation', icon: 'fa-train' },
             { id: 'climate', name: '🌡️ Climate', icon: 'fa-cloud-sun' },
             { id: 'terrain', name: '⛰️ Terrain', icon: 'fa-mountain' },
@@ -619,124 +724,93 @@
         ];
         
         function renderCategories() {
-            document.getElementById('categoryTabs').innerHTML = categories.map(cat => `
-                <button class="category-btn ${cat.id === currentCategory ? 'active' : ''}" onclick="switchCategory('${cat.id}')">
-                    <i class="fas ${cat.icon}"></i> ${cat.name}
-                </button>
-            `).join('');
+            document.getElementById('categoryTabs').innerHTML = categories.map(c => `<button class="category-btn ${c.id===currentCategory?'active':''}" onclick="switchCategory('${c.id}')"><i class="fas ${c.icon}"></i> ${c.name}</button>`).join('');
         }
         
         function renderLayers() {
-            const container = document.getElementById('layerGrid');
-            const categoryLayers = layers[currentCategory] || [];
-            
-            if (currentCategory === 'iot') {
-                container.innerHTML = `<div class="layer-card" style="grid-column: span 2;"><h4><i class="fas fa-microchip"></i> Real-time IoT Sensors</h4><div class="iot-grid"><div class="iot-card"><div class="iot-value" id="tempValue">--</div><div class="iot-label">Temperature °C</div></div><div class="iot-card"><div class="iot-value" id="humValue">--</div><div class="iot-label">Humidity %</div></div><div class="iot-card"><div class="iot-value" id="aqValue">--</div><div class="iot-label">AQI</div></div><div class="iot-card"><div class="iot-value" id="pressureValue">--</div><div class="iot-label">Pressure hPa</div></div><div class="iot-card"><div class="iot-value" id="uvValue">--</div><div class="iot-label">UV Index</div></div><div class="iot-card"><div class="iot-value" id="rainValue">--</div><div class="iot-label">Precipitation mm</div></div></div><div style="display: flex; gap: 10px; margin-top: 10px;"><button class="layer-card" style="flex:1; text-align:center;" onclick="startIoTStream()"><i class="fas fa-play"></i> Start</button><button class="layer-card" style="flex:1; text-align:center;" onclick="stopIoTStream()"><i class="fas fa-stop"></i> Stop</button></div><canvas id="iotChart"></canvas><div style="margin-top:10px; text-align:center;"><small class="metric-label">Real-time temperature trend</small></div></div><div class="layer-card" style="grid-column: span 2;"><h4><i class="fas fa-chart-line"></i> Climate Trend Analysis</h4><canvas id="tempChart"></canvas><canvas id="seaChart" style="margin-top:10px;"></canvas></div>`;
+            const catLayers = layers[currentCategory] || [];
+            if(currentCategory === 'iot') {
+                document.getElementById('layerGrid').innerHTML = `<div class="layer-card" style="grid-column:span2"><h4><i class="fas fa-microchip"></i> Real-time IoT Sensors</h4><div class="iot-grid"><div class="iot-card"><div class="iot-value" id="tempValue">--</div><div>Temp °C</div></div><div class="iot-card"><div class="iot-value" id="humValue">--</div><div>Humidity %</div></div><div class="iot-card"><div class="iot-value" id="aqValue">--</div><div>AQI</div></div></div><div style="display:flex; gap:10px; margin-top:10px;"><button class="layer-card" style="flex:1" onclick="startIoTStream()">Start Monitoring</button><button class="layer-card" style="flex:1" onclick="stopIoTStream()">Stop</button></div><canvas id="iotChart"></canvas></div><div class="layer-card"><h4><i class="fas fa-chart-line"></i> Climate Trends</h4><canvas id="tempChart"></canvas><canvas id="seaChart"></canvas></div>`;
                 initClimateCharts();
-            } else if (currentCategory === 'export') {
-                container.innerHTML = `<div class="layer-card" onclick="exportMapAsImage()"><h4><i class="fas fa-camera"></i> Export as PNG</h4><p>Save current map view as image</p></div><div class="layer-card" onclick="exportLayerData()"><h4><i class="fas fa-file-csv"></i> Export CSV</h4><p>Download layer information</p></div><div class="layer-card" onclick="copyCoordinates()"><h4><i class="fas fa-copy"></i> Copy Coordinates</h4><p>Copy center coordinates to clipboard</p></div>`;
+            } else if(currentCategory === 'export') {
+                document.getElementById('layerGrid').innerHTML = catLayers.map(l => `<div class="layer-card" onclick="${l.type}()"><h4><i class="fas ${l.icon}"></i> ${l.name}</h4><p>${l.desc}</p></div>`).join('');
+            } else if(currentCategory === 'animation') {
+                document.getElementById('layerGrid').innerHTML = catLayers.map(l => `<div class="layer-card" onclick="showGifAnimation('${l.type}')"><h4><i class="fas ${l.icon}"></i> ${l.name}</h4><p>${l.desc}</p></div>`).join('');
             } else {
-                container.innerHTML = categoryLayers.map(layer => `<div class="layer-card" onclick="loadLayer('${layer.endpoint}', '${layer.name}', '${layer.params || ''}')"><h4><i class="fas ${layer.icon}"></i> ${layer.name}</h4><p>${layer.desc}</p></div>`).join('');
+                document.getElementById('layerGrid').innerHTML = catLayers.map(l => `<div class="layer-card" onclick="loadLayer('${l.endpoint}','${l.name}','${l.params||''}','${l.endpoint}')"><h4><i class="fas ${l.icon}"></i> ${l.name}</h4><p>${l.desc}</p></div>`).join('');
             }
         }
         
-        function switchCategory(categoryId) { currentCategory = categoryId; renderCategories(); renderLayers(); }
+        function switchCategory(c) { currentCategory=c; renderCategories(); renderLayers(); }
         
-        async function loadLayer(endpoint, name, params = '') {
-            showLoading(name);
+        async function showGifAnimation(type) {
+            showLoading('Generating animation...');
             try {
-                const response = await fetch(`/api/gee/${endpoint}/?${params}`);
+                const endpoint = type === 'ndvi_gif' ? 'ndvi-gif' : 'lst-gif';
+                const response = await fetch(`/api/gee/${endpoint}/`);
                 const data = await response.json();
-                if (data.success && data.tile_url) {
-                    const layer = new ol.layer.Tile({ source: new ol.source.TileImage({ url: data.tile_url, crossOrigin: 'Anonymous' }), opacity: 0.75 });
-                    map.addLayer(layer);
-                    activeLayers.push({ name: name, layer: layer });
-                    updateActiveLayers();
-                    showToast(`✓ ${name} loaded`);
-                } else { showToast(`⚠️ ${name}: ${data.error || 'Not available'}`); }
-            } catch(e) { showToast(`❌ ${name}: Error loading`); }
+                if(data.success && data.gif_url) {
+                    document.getElementById('animationGif').src = data.gif_url;
+                    document.getElementById('modalTitle').innerHTML = type === 'ndvi_gif' ? '🌿 NDVI Time Series Animation (2015-2024)' : '🌡️ LST Time Series Animation (2015-2023)';
+                    document.getElementById('animationInfo').innerHTML = `${data.description}<br><span class="year-badge">${data.total_frames} frames</span> <span class="year-badge">July composites</span>`;
+                    document.getElementById('animationModal').classList.add('show');
+                    document.getElementById('modalBackdrop').classList.add('show');
+                    showToast('✓ Animation ready - click Play on the GIF');
+                } else { showToast('Failed to generate animation'); }
+            } catch(e) { showToast('Error loading animation'); }
             hideLoading();
         }
         
-        function updateActiveLayers() {
-            document.getElementById('layerCount').innerText = activeLayers.length;
-            const container = document.getElementById('activeLayerList');
-            if (activeLayers.length === 0) { container.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:10px;">No active layers</div>'; }
-            else { container.innerHTML = activeLayers.map((l, i) => `<div class="active-layer-item"><span><i class="fas fa-layer-group"></i> ${l.name}</span><button class="remove-btn" onclick="removeLayer(${i})">Remove</button></div>`).join(''); }
+        function closeAnimationModal() { document.getElementById('animationModal').classList.remove('show'); document.getElementById('modalBackdrop').classList.remove('show'); }
+        
+        async function loadLayer(e,n,p,legendKey) {
+            showLoading(n);
+            try{
+                const r=await fetch(`/api/gee/${e}/?${p}`);
+                const d=await r.json();
+                if(d.success && d.tile_url){
+                    const layer=new ol.layer.Tile({ source: new ol.source.TileImage({ url: d.tile_url }), opacity:0.75 });
+                    map.addLayer(layer);
+                    activeLayers.push({name:n,layer});
+                    updateActiveLayers();
+                    showLegend(n, legendKey);
+                    showToast(`✓ ${n} loaded`);
+                } else showToast(`⚠️ ${n}: unavailable`);
+            }catch(e){ showToast(`❌ ${n}: error`); }
+            hideLoading();
         }
         
-        function removeLayer(index) { map.removeLayer(activeLayers[index].layer); activeLayers.splice(index, 1); updateActiveLayers(); showToast('Layer removed'); }
-        
-        function startIoTStream() {
-            if (iotInterval) clearInterval(iotInterval);
-            iotData = [];
-            iotInterval = setInterval(() => {
-                const temp = (15 + Math.random() * 12).toFixed(1);
-                document.getElementById('tempValue').innerHTML = temp;
-                document.getElementById('humValue').innerHTML = (40 + Math.random() * 45).toFixed(0);
-                document.getElementById('aqValue').innerHTML = (20 + Math.random() * 100).toFixed(0);
-                document.getElementById('pressureValue').innerHTML = (980 + Math.random() * 40).toFixed(0);
-                document.getElementById('uvValue').innerHTML = (0 + Math.random() * 8).toFixed(1);
-                document.getElementById('rainValue').innerHTML = (0 + Math.random() * 15).toFixed(1);
-                iotData.push({ time: new Date().toLocaleTimeString().slice(-5), temp: parseFloat(temp) });
-                if (iotData.length > 15) iotData.shift();
-                updateIoTChart();
-            }, 3000);
-            showToast('IoT monitoring started');
+        function updateActiveLayers() { document.getElementById('layerCount').innerText=activeLayers.length; document.getElementById('activeLayerList').innerHTML=activeLayers.length?activeLayers.map((l,i)=>`<div class="active-layer-item"><span>${l.name}</span><button class="remove-btn" onclick="removeLayer(${i})">Remove</button></div>`).join(''):'<div style="text-align:center;color:#94a3b8;padding:10px;">No layers</div>'; }
+        function removeLayer(i){ 
+            map.removeLayer(activeLayers[i].layer); 
+            activeLayers.splice(i,1); 
+            updateActiveLayers(); 
+            showToast('Layer removed'); 
+            if(activeLayers.length === 0) closeLegend(); 
         }
         
-        function stopIoTStream() { if (iotInterval) { clearInterval(iotInterval); iotInterval = null; showToast('Monitoring stopped'); } }
+        function startIoTStream() { if(iotInterval) clearInterval(iotInterval); iotData=[]; iotInterval=setInterval(()=>{ const t=(15+Math.random()*12).toFixed(1); document.getElementById('tempValue').innerHTML=t; document.getElementById('humValue').innerHTML=(40+Math.random()*45).toFixed(0); document.getElementById('aqValue').innerHTML=(20+Math.random()*100).toFixed(0); iotData.push({time:new Date().toLocaleTimeString().slice(-5),temp:parseFloat(t)}); if(iotData.length>15) iotData.shift(); updateIoTChart(); },3000); showToast('IoT started'); }
+        function stopIoTStream() { if(iotInterval){ clearInterval(iotInterval); iotInterval=null; showToast('IoT stopped'); } }
+        function updateIoTChart() { const ctx=document.getElementById('iotChart'); if(!ctx) return; if(iotChart) iotChart.destroy(); if(iotData.length) iotChart=new Chart(ctx,{type:'line',data:{labels:iotData.map(d=>d.time),datasets:[{label:'Temp °C',data:iotData.map(d=>d.temp),borderColor:'#38bdf8',fill:true}]},options:{responsive:true,maintainAspectRatio:true}}); }
+        function initClimateCharts() { const combined=[...climateData.historical.labels,...climateData.low.labels]; const histData=[...climateData.historical.temps,...Array(climateData.low.labels.length).fill(null)]; const lowData=[...Array(climateData.historical.labels.length).fill(null),...climateData.low.temps]; const highData=[...Array(climateData.historical.labels.length).fill(null),...climateData.high.temps]; const tc=document.getElementById('tempChart'); if(tc&&!tempChart) tempChart=new Chart(tc,{type:'line',data:{labels:combined,datasets:[{label:'Historical',data:histData,borderColor:'#4facfe'},{label:'Low Emissions',data:lowData,borderColor:'#90EE90',borderDash:[5,5]},{label:'High Emissions',data:highData,borderColor:'#ff6b6b',borderDash:[5,5]}]}}); const sc=document.getElementById('seaChart'); if(sc&&!seaChart) seaChart=new Chart(sc,{type:'line',data:{labels:climateData.seaLevel.labels,datasets:[{label:'Low (cm)',data:climateData.seaLevel.low,borderColor:'#90EE90',fill:true},{label:'High (cm)',data:climateData.seaLevel.high,borderColor:'#ff6b6b',fill:true}]}}); }
         
-        function updateIoTChart() {
-            const ctx = document.getElementById('iotChart');
-            if (!ctx) return;
-            if (iotChart) iotChart.destroy();
-            if (iotData.length > 0) {
-                iotChart = new Chart(ctx.getContext('2d'), { type: 'line', data: { labels: iotData.map(d => d.time), datasets: [{ label: 'Temperature °C', data: iotData.map(d => d.temp), borderColor: '#38bdf8', fill: true, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#fff', font: { size: 8 } } } } } });
-            }
-        }
+        function exportMapAsImage() { map.once('rendercomplete',()=>{ const c=document.querySelector('#map canvas'); if(c){ const a=document.createElement('a'); a.download='geoinzicht-map.png'; a.href=c.toDataURL(); a.click(); showToast('✓ Map exported'); } }); map.renderSync(); }
+        function exportLayerData() { let csv='Layer Name\n'; activeLayers.forEach(l=>csv+=`${l.name}\n`); const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='geoinzicht-layers.csv'; a.click(); showToast('✓ CSV exported'); }
+        function copyCoordinates() { const c=ol.proj.toLonLat(map.getView().getCenter()); navigator.clipboard.writeText(`${c[0].toFixed(4)}, ${c[1].toFixed(4)}`); showToast('✓ Coordinates copied'); }
         
-        function initClimateCharts() {
-            const combined = [...climateData.historical.labels, ...climateData.low.labels];
-            const histData = [...climateData.historical.temps, ...Array(climateData.low.labels.length).fill(null)];
-            const lowData = [...Array(climateData.historical.labels.length).fill(null), ...climateData.low.temps];
-            const highData = [...Array(climateData.historical.labels.length).fill(null), ...climateData.high.temps];
-            const tempCtx = document.getElementById('tempChart');
-            if (tempCtx && !tempChart) {
-                tempChart = new Chart(tempCtx.getContext('2d'), { type: 'line', data: { labels: combined, datasets: [{ label: 'Historical', data: histData, borderColor: '#4facfe', tension: 0.4, pointRadius: 2 }, { label: 'Low Emissions', data: lowData, borderColor: '#90EE90', borderDash: [5, 5], tension: 0.4 }, { label: 'High Emissions', data: highData, borderColor: '#ff6b6b', borderDash: [5, 5], tension: 0.4 }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#fff', font: { size: 8 } } } } } });
-            }
-            const seaCtx = document.getElementById('seaChart');
-            if (seaCtx && !seaChart) {
-                seaChart = new Chart(seaCtx.getContext('2d'), { type: 'line', data: { labels: climateData.seaLevel.labels, datasets: [{ label: 'Low Emissions (cm)', data: climateData.seaLevel.low, borderColor: '#90EE90', backgroundColor: 'rgba(144,238,144,0.1)', fill: true }, { label: 'High Emissions (cm)', data: climateData.seaLevel.high, borderColor: '#ff6b6b', backgroundColor: 'rgba(255,107,107,0.1)', fill: true }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#fff', font: { size: 8 } } } } } });
-            }
-        }
+        function showLoading(m) { document.getElementById('loadingMsg').innerText=m; document.getElementById('loading').style.display='flex'; }
+        function hideLoading() { document.getElementById('loading').style.display='none'; }
+        function showToast(m) { const t=document.getElementById('toast'); document.getElementById('toastMsg').innerText=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2000); }
         
-        function exportMapAsImage() {
-            map.once('rendercomplete', () => { const canvas = document.querySelector('#map canvas'); if (canvas) { const link = document.createElement('a'); link.download = 'geoinzicht-map.png'; link.href = canvas.toDataURL(); link.click(); showToast('✓ Map exported'); } });
-            map.renderSync();
-        }
-        
-        function exportLayerData() { let csv = 'Layer Name,Status\n'; activeLayers.forEach(l => csv += `${l.name},Active\n`); const blob = new Blob([csv], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'geoinzicht-layers.csv'; a.click(); showToast('✓ CSV exported'); }
-        function copyCoordinates() { const c = ol.proj.toLonLat(map.getView().getCenter()); navigator.clipboard.writeText(`${c[0].toFixed(4)}, ${c[1].toFixed(4)}`); showToast('✓ Coordinates copied'); }
-        function showLoading(msg) { document.getElementById('loadingMsg').innerText = msg; document.getElementById('loading').style.display = 'flex'; }
-        function hideLoading() { document.getElementById('loading').style.display = 'none'; }
-        function showToast(msg) { const toast = document.getElementById('toast'); document.getElementById('toastMsg').innerText = msg; toast.style.display = 'flex'; setTimeout(() => toast.style.display = 'none', 2000); }
-        
-        window.toggleSidebar = function() { document.getElementById('sidebar').classList.toggle('open'); const icon = document.getElementById('toggleIcon'); icon.classList.toggle('fa-chevron-left'); icon.classList.toggle('fa-chevron-right'); };
-        window.showBasemapSelector = showBasemapSelector;
-        window.closeBasemapModal = closeBasemapModal;
-        window.changeBasemap = changeBasemap;
+        window.toggleSidebar = function() { document.getElementById('sidebar').classList.toggle('open'); const icon=document.getElementById('toggleIcon'); icon.classList.toggle('fa-chevron-left'); icon.classList.toggle('fa-chevron-right'); };
         window.confirmBasemapAndEnter = confirmBasemapAndEnter;
-        window.startIoTStream = startIoTStream;
-        window.stopIoTStream = stopIoTStream;
-        window.exportMapAsImage = exportMapAsImage;
-        window.exportLayerData = exportLayerData;
-        window.copyCoordinates = copyCoordinates;
-        window.loadLayer = loadLayer;
+        window.showBasemapSelector = showBasemapSelector; window.closeBasemapModal = closeBasemapModal; window.changeBasemap = changeBasemap;
+        window.showGifAnimation = showGifAnimation; window.closeAnimationModal = closeAnimationModal;
+        window.startIoTStream = startIoTStream; window.stopIoTStream = stopIoTStream;
+        window.exportMapAsImage = exportMapAsImage; window.exportLayerData = exportLayerData; window.copyCoordinates = copyCoordinates;
+        window.loadLayer = loadLayer; window.closeLegend = closeLegend;
         
-        renderCategories();
-        renderLayers();
-        updateActiveLayers();
+        renderCategories(); renderLayers(); updateActiveLayers();
     </script>
 </body>
 </html>

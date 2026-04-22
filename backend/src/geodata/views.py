@@ -1034,3 +1034,549 @@ def get_climate_trend_data(request):
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
+
+# ============ NDVI/LST TIME SERIES ANIMATION ============
+
+@csrf_exempt
+def get_ndvi_animation_frames(request):
+    """Generate NDVI time series animation frames for Netherlands"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    start_year = int(request.GET.get('start_year', 2015))
+    end_year = int(request.GET.get('end_year', 2024))
+    month = int(request.GET.get('month', 7))  # July (summer)
+    
+    try:
+        netherlands_geom = get_netherlands_geometry()
+        
+        frames = []
+        years = range(start_year, end_year + 1)
+        
+        for year in years:
+            start_date = f'{year}-{month:02d}-01'
+            if month == 12:
+                end_date = f'{year}-12-31'
+            else:
+                end_date = f'{year}-{month+1:02d}-01'
+            
+            # Get Sentinel-2 NDVI for this year
+            collection = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED') \
+                .filterBounds(netherlands_geom) \
+                .filterDate(start_date, end_date) \
+                .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 30))
+            
+            if collection.size().getInfo() > 0:
+                image = collection.median().clip(netherlands_geom)
+                ndvi = image.normalizedDifference(['B8', 'B4']).rename('NDVI')
+                
+                map_id = ndvi.getMapId({
+                    'min': -0.2,
+                    'max': 0.8,
+                    'palette': ['#8B3A3A', '#D2B48C', '#FFFF00', '#90EE90', '#006400']
+                })
+                frames.append({'year': year, 'url': map_id['tile_fetcher'].url_format})
+        
+        return JsonResponse({
+            'success': True,
+            'frames': frames,
+            'total_frames': len(frames),
+            'description': f'NDVI Time Series - July {start_year}-{end_year}'
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_lst_animation_frames(request):
+    """Generate LST time series animation frames for Netherlands"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    start_year = int(request.GET.get('start_year', 2015))
+    end_year = int(request.GET.get('end_year', 2024))
+    month = int(request.GET.get('month', 7))
+    
+    try:
+        netherlands_geom = get_netherlands_geometry()
+        
+        frames = []
+        years = range(start_year, end_year + 1)
+        
+        for year in years:
+            start_date = f'{year}-{month:02d}-01'
+            if month == 12:
+                end_date = f'{year}-12-31'
+            else:
+                end_date = f'{year}-{month+1:02d}-01'
+            
+            # Get Landsat LST for this year
+            collection = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2') \
+                .filterBounds(netherlands_geom) \
+                .filterDate(start_date, end_date) \
+                .filter(ee.Filter.lt('CLOUD_COVER', 30))
+            
+            if collection.size().getInfo() > 0:
+                image = collection.median().clip(netherlands_geom)
+                lst = image.select('ST_B10').subtract(273.15).rename('LST')
+                
+                map_id = lst.getMapId({
+                    'min': 10,
+                    'max': 35,
+                    'palette': ['#2c7bb6', '#abd9e9', '#ffffbf', '#fdae61', '#d7191c']
+                })
+                frames.append({'year': year, 'url': map_id['tile_fetcher'].url_format})
+        
+        return JsonResponse({
+            'success': True,
+            'frames': frames,
+            'total_frames': len(frames),
+            'description': f'LST Time Series - July {start_year}-{end_year}'
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+# ============ GIF ANIMATION ENDPOINTS ============
+
+@csrf_exempt
+def generate_ndvi_gif(request):
+    """Generate NDVI animation GIF for Netherlands"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands_geom = get_netherlands_geometry()
+        
+        # Get MODIS NDVI data for multiple years
+        modis = ee.ImageCollection('MODIS/061/MOD13A2') \
+            .select('NDVI') \
+            .filterBounds(netherlands_geom) \
+            .filterDate('2015-01-01', '2024-12-31')
+        
+        # Create yearly composites (July - summer)
+        years = range(2015, 2025)
+        yearly_images = []
+        
+        for year in years:
+            start_date = f'{year}-07-01'
+            end_date = f'{year}-08-01'
+            
+            yearly = modis.filterDate(start_date, end_date).median().clip(netherlands_geom)
+            yearly_images.append(yearly)
+        
+        # Create collection from list
+            yearly_collection = ee.ImageCollection.fromImages(yearly_images)
+        
+        # Define visualization parameters
+        vis_params = {
+            'min': 0,
+            'max': 8000,
+            'palette': ['#8B4513', '#D2B48C', '#9ACD32', '#32CD32', '#228B22', '#006400', '#00441B']
+        }
+        
+        # Create RGB visualization
+        rgb_images = yearly_collection.map(lambda img: img.visualize(**vis_params))
+        
+        # Get GIF URL
+        gif_params = {
+            'region': netherlands_geom.bounds(),
+            'dimensions': 800,
+            'crs': 'EPSG:4326',
+            'framesPerSecond': 1,
+            'format': 'gif'
+        }
+        
+        gif_url = rgb_images.getVideoThumbURL(gif_params)
+        
+        return JsonResponse({
+            'success': True,
+            'gif_url': gif_url,
+            'years': list(years),
+            'total_frames': len(yearly_images),
+            'description': 'NDVI Time Series Netherlands 2015-2024 (July composites)'
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def generate_lst_gif(request):
+    """Generate LST animation GIF for Netherlands"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands_geom = get_netherlands_geometry()
+        
+        # Get Landsat LST data for multiple years
+        years = range(2015, 2025)
+        yearly_images = []
+        
+        for year in years:
+            start_date = f'{year}-07-01'
+            end_date = f'{year}-08-01'
+            
+            collection = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2') \
+                .filterBounds(netherlands_geom) \
+                .filterDate(start_date, end_date) \
+                .filter(ee.Filter.lt('CLOUD_COVER', 30))
+            
+            if collection.size().getInfo() > 0:
+                lst = collection.median().select('ST_B10').subtract(273.15).clip(netherlands_geom)
+                yearly_images.append(lst)
+        
+        if yearly_images:
+            yearly_collection = ee.ImageCollection.fromImages(yearly_images)
+            
+            vis_params = {
+                'min': 15,
+                'max': 30,
+                'palette': ['#2c7bb6', '#abd9e9', '#ffffbf', '#fdae61', '#d7191c']
+            }
+            
+            rgb_images = yearly_collection.map(lambda img: img.visualize(**vis_params))
+            
+            gif_params = {
+                'region': netherlands_geom.bounds(),
+                'dimensions': 800,
+                'crs': 'EPSG:4326',
+                'framesPerSecond': 1,
+                'format': 'gif'
+            }
+            
+            gif_url = rgb_images.getVideoThumbURL(gif_params)
+            
+            return JsonResponse({
+                'success': True,
+                'gif_url': gif_url,
+                'years': [2015,2016,2017,2018,2019,2020,2021,2022,2023],
+                'total_frames': len(yearly_images),
+                'description': 'LST Time Series Netherlands 2015-2023 (July composites)'
+            })
+        else:
+            return JsonResponse({'success': False, 'error': 'No data available'}, status=500)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+# ============ AFGHANISTAN-STYLE TIME SERIES ANIMATION ============
+
+@csrf_exempt
+def generate_netherlands_animation(request):
+    """Generate time series animation for Netherlands (Afghanistan-style)"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    animation_type = request.GET.get('type', 'ndvi')  # ndvi, lst, truecolor
+    start_year = int(request.GET.get('start_year', 2020))
+    end_year = int(request.GET.get('end_year', 2024))
+    
+    try:
+        netherlands_geom = get_netherlands_geometry()
+        years = range(start_year, end_year + 1)
+        frames_urls = []
+        
+        for year in years:
+            start_date = f'{year}-07-01'
+            end_date = f'{year}-08-01'
+            
+            if animation_type == 'ndvi':
+                # NDVI animation
+                collection = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED') \
+                    .filterBounds(netherlands_geom) \
+                    .filterDate(start_date, end_date) \
+                    .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 30))
+                
+                if collection.size().getInfo() > 0:
+                    image = collection.median().clip(netherlands_geom)
+                    ndvi = image.normalizedDifference(['B8', 'B4']).rename('NDVI')
+                    
+                    map_id = ndvi.getMapId({
+                        'min': -0.2,
+                        'max': 0.8,
+                        'palette': ['#8B3A3A', '#D2B48C', '#FFFF00', '#90EE90', '#006400']
+                    })
+                    frames_urls.append({'year': year, 'url': map_id['tile_fetcher'].url_format, 'type': 'ndvi'})
+                    
+            elif animation_type == 'lst':
+                # LST animation
+                collection = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2') \
+                    .filterBounds(netherlands_geom) \
+                    .filterDate(start_date, end_date) \
+                    .filter(ee.Filter.lt('CLOUD_COVER', 30))
+                
+                if collection.size().getInfo() > 0:
+                    image = collection.median().clip(netherlands_geom)
+                    lst = image.select('ST_B10').subtract(273.15).rename('LST')
+                    
+                    map_id = lst.getMapId({
+                        'min': 15,
+                        'max': 30,
+                        'palette': ['#2c7bb6', '#abd9e9', '#ffffbf', '#fdae61', '#d7191c']
+                    })
+                    frames_urls.append({'year': year, 'url': map_id['tile_fetcher'].url_format, 'type': 'lst'})
+                    
+            elif animation_type == 'truecolor':
+                # True color animation
+                collection = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED') \
+                    .filterBounds(netherlands_geom) \
+                    .filterDate(start_date, end_date) \
+                    .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 30))
+                
+                if collection.size().getInfo() > 0:
+                    image = collection.median().clip(netherlands_geom)
+                    
+                    map_id = image.getMapId({
+                        'bands': ['B4', 'B3', 'B2'],
+                        'min': 0,
+                        'max': 2000,
+                        'gamma': 1.2
+                    })
+                    frames_urls.append({'year': year, 'url': map_id['tile_fetcher'].url_format, 'type': 'truecolor'})
+        
+        return JsonResponse({
+            'success': True,
+            'frames': frames_urls,
+            'total_frames': len(frames_urls),
+            'description': f'Netherlands Time Series Animation ({animation_type.upper()}) {start_year}-{end_year}'
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+# ============ FIXED ANIMATION ENDPOINTS ============
+
+@csrf_exempt
+def get_ndvi_animation_frames(request):
+    """Get NDVI animation frames for Netherlands"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    start_year = int(request.GET.get('start_year', 2015))
+    end_year = int(request.GET.get('end_year', 2024))
+    
+    try:
+        netherlands_geom = get_netherlands_geometry()
+        frames = []
+        
+        for year in range(start_year, end_year + 1):
+            start_date = f'{year}-07-01'
+            end_date = f'{year}-08-01'
+            
+            # Get Sentinel-2 NDVI
+            collection = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED') \
+                .filterBounds(netherlands_geom) \
+                .filterDate(start_date, end_date) \
+                .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 30))
+            
+            if collection.size().getInfo() > 0:
+                image = collection.median().clip(netherlands_geom)
+                ndvi = image.normalizedDifference(['B8', 'B4']).rename('NDVI')
+                
+                map_id = ndvi.getMapId({
+                    'min': -0.2,
+                    'max': 0.8,
+                    'palette': ['#8B4513', '#D2B48C', '#FFFF00', '#90EE90', '#006400']
+                })
+                frames.append({'year': year, 'url': map_id['tile_fetcher'].url_format})
+        
+        return JsonResponse({
+            'success': True,
+            'frames': frames,
+            'total_frames': len(frames),
+            'description': f'NDVI Time Series {start_year}-{end_year} (July)'
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_lst_animation_frames(request):
+    """Get LST animation frames for Netherlands"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    start_year = int(request.GET.get('start_year', 2015))
+    end_year = int(request.GET.get('end_year', 2024))
+    
+    try:
+        netherlands_geom = get_netherlands_geometry()
+        frames = []
+        
+        for year in range(start_year, end_year + 1):
+            start_date = f'{year}-07-01'
+            end_date = f'{year}-08-01'
+            
+            # Get Landsat LST
+            collection = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2') \
+                .filterBounds(netherlands_geom) \
+                .filterDate(start_date, end_date) \
+                .filter(ee.Filter.lt('CLOUD_COVER', 30))
+            
+            if collection.size().getInfo() > 0:
+                image = collection.median().clip(netherlands_geom)
+                lst = image.select('ST_B10').subtract(273.15).rename('LST')
+                
+                map_id = lst.getMapId({
+                    'min': 15,
+                    'max': 30,
+                    'palette': ['#2c7bb6', '#abd9e9', '#ffffbf', '#fdae61', '#d7191c']
+                })
+                frames.append({'year': year, 'url': map_id['tile_fetcher'].url_format})
+        
+        return JsonResponse({
+            'success': True,
+            'frames': frames,
+            'total_frames': len(frames),
+            'description': f'LST Time Series {start_year}-{end_year} (July)'
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+# ============ GIF ANIMATION ENDPOINTS (for the frontend) ============
+
+@csrf_exempt
+def generate_ndvi_gif(request):
+    """Generate NDVI animation GIF for Netherlands"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands_geom = get_netherlands_geometry()
+        
+        # Get MODIS NDVI data for multiple years (2015-2024)
+        modis = ee.ImageCollection('MODIS/061/MOD13A2') \
+            .select('NDVI') \
+            .filterBounds(netherlands_geom) \
+            .filterDate('2015-01-01', '2024-12-31')
+        
+        # Create yearly composites (July - summer)
+        years = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
+        yearly_images = []
+        
+        for year in years:
+            start_date = f'{year}-07-01'
+            end_date = f'{year}-08-01'
+            
+            yearly = modis.filterDate(start_date, end_date).median().clip(netherlands_geom)
+            yearly_images.append(yearly)
+        
+        # Create collection from list
+        yearly_collection = ee.ImageCollection.fromImages(yearly_images)
+        
+        # Define visualization parameters
+        vis_params = {
+            'min': 0,
+            'max': 8000,
+            'palette': ['#8B4513', '#D2B48C', '#9ACD32', '#32CD32', '#228B22', '#006400', '#00441B']
+        }
+        
+        # Create RGB visualization
+        rgb_images = yearly_collection.map(lambda img: img.visualize(**vis_params))
+        
+        # Get GIF URL
+        gif_params = {
+            'region': netherlands_geom.bounds(),
+            'dimensions': 800,
+            'crs': 'EPSG:4326',
+            'framesPerSecond': 1,
+            'format': 'gif'
+        }
+        
+        gif_url = rgb_images.getVideoThumbURL(gif_params)
+        
+        return JsonResponse({
+            'success': True,
+            'gif_url': gif_url,
+            'years': years,
+            'total_frames': len(yearly_images),
+            'description': 'NDVI Time Series Netherlands 2015-2024 (July composites)'
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def generate_lst_gif(request):
+    """Generate LST animation GIF for Netherlands"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands_geom = get_netherlands_geometry()
+        
+        # Get Landsat LST data for multiple years
+        years = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
+        yearly_images = []
+        
+        for year in years:
+            start_date = f'{year}-07-01'
+            end_date = f'{year}-08-01'
+            
+            collection = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2') \
+                .filterBounds(netherlands_geom) \
+                .filterDate(start_date, end_date) \
+                .filter(ee.Filter.lt('CLOUD_COVER', 30))
+            
+            if collection.size().getInfo() > 0:
+                lst = collection.median().select('ST_B10').subtract(273.15).clip(netherlands_geom)
+                yearly_images.append(lst)
+        
+        if yearly_images:
+            yearly_collection = ee.ImageCollection.fromImages(yearly_images)
+            
+            vis_params = {
+                'min': 15,
+                'max': 30,
+                'palette': ['#2c7bb6', '#abd9e9', '#ffffbf', '#fdae61', '#d7191c']
+            }
+            
+            rgb_images = yearly_collection.map(lambda img: img.visualize(**vis_params))
+            
+            gif_params = {
+                'region': netherlands_geom.bounds(),
+                'dimensions': 800,
+                'crs': 'EPSG:4326',
+                'framesPerSecond': 1,
+                'format': 'gif'
+            }
+            
+            gif_url = rgb_images.getVideoThumbURL(gif_params)
+            
+            return JsonResponse({
+                'success': True,
+                'gif_url': gif_url,
+                'years': years,
+                'total_frames': len(yearly_images),
+                'description': 'LST Time Series Netherlands 2015-2023 (July composites)'
+            })
+        else:
+            return JsonResponse({'success': False, 'error': 'No data available'}, status=500)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+

@@ -59,5 +59,12 @@ urlpatterns = [
     path('gee/albedo/', views.get_surface_albedo_data, name='gee-albedo'),
     path('gee/evapotranspiration/', views.get_evapotranspiration_data, name='gee-evapotranspiration'),
     path('gee/lst-trend/', views.get_land_surface_temperature_trend, name='gee-lst-trend'),
+    path('gee/ndvi-animation-frames/', views.get_ndvi_animation_frames, name='gee-ndvi-animation-frames'),
+    path('gee/lst-animation-frames/', views.get_lst_animation_frames, name='gee-lst-animation-frames'),
+    path('gee/ndvi-gif/', views.generate_ndvi_gif, name='gee-ndvi-gif'),
+    path('gee/lst-gif/', views.generate_lst_gif, name='gee-lst-gif'),
+    path('gee/netherlands-animation/', views.generate_netherlands_animation, name='gee-netherlands-animation'),
+    path('gee/ndvi-animation-frames/', views.get_ndvi_animation_frames, name='gee-ndvi-animation-frames'),
+    path('gee/lst-animation-frames/', views.get_lst_animation_frames, name='gee-lst-animation-frames'),
     path('gee/climate-trend/', views.get_climate_trend_data, name='gee-climate-trend'),
 ]
