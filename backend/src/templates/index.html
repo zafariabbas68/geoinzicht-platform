@@ -5,31 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>GeoInzicht Pro | Advanced Geospatial Intelligence Platform</title>
 
-    <!-- OpenLayers -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v9.2.4/ol.css">
     <script src="https://cdn.jsdelivr.net/npm/ol@v9.2.4/dist/ol.js"></script>
-
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Inter', sans-serif; background: #1a1a1a; overflow-x: hidden; }
         #map { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 0; }
-
-        :root {
-            --primary: #ea580c;
-            --primary-dark: #c2410c;
-            --primary-light: #f97316;
-            --dark-bg: #1a1a1a;
-        }
-
+        :root { --primary: #ea580c; --primary-dark: #c2410c; --primary-light: #f97316; }
+        
         .content-wrapper { position: relative; z-index: 10; min-height: 100vh; background: linear-gradient(135deg, rgba(26,26,26,0.88), rgba(40,30,20,0.92)); }
         .content-wrapper.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-
+        
         .site-header { position: sticky; top: 0; background: rgba(26,26,26,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(234,88,12,0.3); z-index: 100; padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
         .logo-area { display: flex; align-items: center; gap: 1rem; }
         .logo-icon { width: 48px; height: 48px; background: linear-gradient(135deg, #ea580c, #c2410c); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: white; }
@@ -41,19 +30,19 @@
         .lang-btn.active { background: #ea580c; color: white; }
         .btn-header { background: rgba(234,88,12,0.15); border: 1px solid rgba(234,88,12,0.3); padding: 0.5rem 1.2rem; border-radius: 40px; color: white; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; transition: all 0.3s; }
         .btn-header:hover { background: rgba(234,88,12,0.3); transform: translateY(-2px); }
-
+        
         .hero-section { padding: 3rem 2rem; text-align: center; border-bottom: 1px solid rgba(234,88,12,0.2); }
         .hero-icon { width: 90px; height: 90px; background: linear-gradient(135deg, #ea580c, #c2410c); border-radius: 28px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; animation: float 3s ease-in-out infinite; }
         @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
         .hero-icon i { font-size: 45px; color: white; }
         .hero-title { font-family: 'Playfair Display', serif; font-size: 3.2rem; font-weight: 800; background: linear-gradient(135deg, #fff, #f97316, #fed7aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .hero-subtitle { font-size: 1rem; color: #d4d4d8; max-width: 600px; margin: 0 auto; }
-
+        
         .stats-row { display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; padding: 2rem; border-top: 1px solid rgba(234,88,12,0.2); border-bottom: 1px solid rgba(234,88,12,0.2); }
         .stat-card { text-align: center; padding: 0.5rem 1.5rem; }
         .stat-number { font-size: 2rem; font-weight: 800; color: #f97316; }
         .stat-label { font-size: 0.75rem; color: #a8a8a8; }
-
+        
         .features-section { padding: 2rem; }
         .section-title { text-align: center; font-size: 1.5rem; font-weight: 600; color: white; margin-bottom: 1.5rem; }
         .section-title span { background: linear-gradient(135deg, #f97316, #fed7aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
@@ -63,7 +52,7 @@
         .feature-icon { width: 50px; height: 50px; background: rgba(234,88,12,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; font-size: 24px; color: #f97316; }
         .feature-card h3 { color: white; font-size: 1rem; margin-bottom: 0.5rem; }
         .feature-card p { color: #a8a8a8; font-size: 0.75rem; }
-
+        
         .basemap-section { padding: 2rem; background: rgba(0,0,0,0.3); margin: 0 2rem 2rem; border-radius: 1rem; border: 1px solid rgba(234,88,12,0.2); }
         .basemap-title { color: #f97316; font-size: 1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
         .basemap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; }
@@ -71,32 +60,32 @@
         .basemap-option:hover, .basemap-option.selected { background: rgba(234,88,12,0.2); border-color: #ea580c; }
         .basemap-option i { font-size: 1.2rem; margin-bottom: 0.3rem; display: block; color: #f97316; }
         .basemap-option small { font-size: 0.6rem; color: #a8a8a8; display: block; }
-
+        
         .button-group { display: flex; justify-content: center; gap: 1rem; max-width: 500px; margin: 0 auto; }
         .enter-btn, .back-btn { display: inline-block; width: calc(50% - 1rem); margin: 0 0.5rem 2rem; background: linear-gradient(135deg, #ea580c, #c2410c); border: none; padding: 1rem; border-radius: 50px; color: white; font-size: 1rem; font-weight: 600; cursor: pointer; text-align: center; }
         .back-btn { background: linear-gradient(135deg, #475569, #334155); }
-
+        
         .sidebar { position: fixed; top: 50%; right: 20px; transform: translateY(-50%); width: 420px; background: rgba(26,26,26,0.98); backdrop-filter: blur(20px); border-radius: 20px; border: 1px solid rgba(234,88,12,0.3); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; overflow: hidden; max-height: 85vh; display: flex; flex-direction: column; }
         .sidebar.open { opacity: 1; visibility: visible; transform: translateY(-50%) translateX(0); }
         .toggle-btn { position: fixed; top: 50%; right: 20px; transform: translateY(-50%); width: 45px; height: 45px; background: #ea580c; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1001; color: white; }
         .sidebar-header { padding: 1rem; background: linear-gradient(135deg, rgba(234,88,12,0.2), rgba(234,88,12,0.05)); border-bottom: 1px solid rgba(234,88,12,0.2); display: flex; justify-content: space-between; align-items: center; }
         .sidebar-header h3 { color: #f97316; font-size: 1rem; }
         .close-sidebar-btn { background: rgba(220,53,69,0.2); border: none; color: #ef4444; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
-
+        
         .category-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 1rem; background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(234,88,12,0.2); }
         .category-btn { background: rgba(234,88,12,0.1); border: 1px solid rgba(234,88,12,0.2); padding: 6px 12px; border-radius: 30px; color: #d4d4d8; cursor: pointer; font-size: 0.7rem; }
         .category-btn.active, .category-btn:hover { background: #ea580c; border-color: #ea580c; color: white; }
-
+        
         .layer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 1rem; overflow-y: auto; max-height: 400px; }
         .layer-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(234,88,12,0.15); border-radius: 10px; padding: 10px; cursor: pointer; }
         .layer-card:hover { background: rgba(234,88,12,0.1); border-color: #ea580c; }
         .layer-card h4 { color: white; font-size: 0.75rem; display: flex; align-items: center; gap: 6px; }
         .layer-card p { color: #a8a8a8; font-size: 0.6rem; margin-top: 4px; }
-
+        
         .active-layers { padding: 0.8rem; border-top: 1px solid rgba(234,88,12,0.2); max-height: 150px; overflow-y: auto; }
         .active-layer-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: rgba(255,255,255,0.05); border-radius: 6px; margin-bottom: 4px; font-size: 0.7rem; }
         .remove-btn { background: rgba(220,53,69,0.2); border: none; color: #ef4444; cursor: pointer; padding: 2px 8px; border-radius: 6px; }
-
+        
         .legend-panel { position: fixed; bottom: 120px; left: 20px; background: rgba(26,26,26,0.98); backdrop-filter: blur(20px); border-radius: 16px; border: 1px solid rgba(234,88,12,0.4); z-index: 1000; width: 320px; display: none; flex-direction: column; max-height: 500px; overflow-y: auto; }
         .legend-panel.show { display: flex; }
         .legend-header { padding: 12px 16px; background: linear-gradient(135deg, rgba(234,88,12,0.2), rgba(234,88,12,0.05)); border-bottom: 1px solid rgba(234,88,12,0.3); border-radius: 16px 16px 0 0; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #1a1a1a; }
@@ -111,26 +100,25 @@
         .legend-color-label { color: #d4d4d8; flex: 1; }
         .legend-value { color: #a8a8a8; font-family: monospace; font-size: 0.6rem; }
         .legend-source { font-size: 0.6rem; color: #a8a8a8; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(234,88,12,0.2); display: flex; align-items: center; gap: 8px; }
-
+        
         .iot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
         .iot-card { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 8px; text-align: center; }
         .iot-value { font-size: 1rem; font-weight: 700; color: #f97316; }
-
+        
         .toast { position: fixed; bottom: 20px; right: 20px; background: #ea580c; color: white; padding: 8px 16px; border-radius: 40px; z-index: 2000; display: none; font-size: 0.75rem; }
         .coords { position: fixed; bottom: 15px; left: 15px; background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 20px; color: #d4d4d8; font-size: 9px; z-index: 1000; }
         .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 3000; display: none; justify-content: center; align-items: center; }
         .spinner { width: 40px; height: 40px; border: 3px solid rgba(234,88,12,0.3); border-top-color: #ea580c; border-radius: 50%; animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-
+        
         .footer { background: rgba(26,26,26,0.95); border-top: 1px solid rgba(234,88,12,0.2); padding: 2rem 2rem 1rem; margin-top: 2rem; }
         .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; }
         .footer-section h4 { color: #f97316; font-size: 0.85rem; margin-bottom: 0.8rem; }
         .footer-section p, .footer-section a { color: #a8a8a8; font-size: 0.7rem; text-decoration: none; display: block; margin-bottom: 0.4rem; }
         .social-links { display: flex; gap: 1rem; margin-top: 0.5rem; }
         .footer-bottom { text-align: center; padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.65rem; color: #a8a8a8; }
-
         canvas { max-height: 100px; width: 100%; margin-top: 10px; }
-
+        
         @media (max-width: 768px) {
             .sidebar { width: 95%; right: 2.5%; top: auto; bottom: 10px; transform: translateY(0); max-height: 80vh; }
             .sidebar.open { transform: translateY(0); }
@@ -473,27 +461,27 @@
         async function showAnimation(type) { showToast(`🔄 ${type.toUpperCase()} animation concept`); }
         window.showAnimation = showAnimation;
 
-        // EXPORT FUNCTIONS - FIXED
+        // ============ EXPORT FUNCTIONS - FIXED AND WORKING ============
         function exportMapAsImage() {
             showLoading('Exporting map as PNG...');
-            map.once('rendercomplete', () => {
+            setTimeout(() => {
                 const canvas = document.querySelector('#map canvas');
                 if (canvas) {
                     try {
                         const link = document.createElement('a');
-                        link.download = `geoinzicht_export_${new Date().toISOString().slice(0,19)}.png`;
+                        const timestamp = new Date().toISOString().slice(0,19).replace(/:/g, '-');
+                        link.download = `geoinzicht_map_${timestamp}.png`;
                         link.href = canvas.toDataURL('image/png');
                         link.click();
                         showToast('✓ Map exported as PNG');
                     } catch(e) {
-                        showToast('❌ Export failed');
+                        showToast('❌ Export failed: ' + e.message);
                     }
                 } else {
-                    showToast('❌ No canvas found');
+                    showToast('❌ Canvas not found');
                 }
                 hideLoading();
-            });
-            map.renderSync();
+            }, 500);
         }
 
         function exportLayerData() {
@@ -501,15 +489,16 @@
                 showToast('⚠️ No active layers to export');
                 return;
             }
-            let csvContent = 'Layer Name,Status\n';
+            let csvContent = 'Layer Name,Status,Type\n';
             activeLayersArr.forEach(layer => {
-                csvContent += `${layer.name},Active\n`;
+                csvContent += `"${layer.name}",Active,Satellite Layer\n`;
             });
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             const url = URL.createObjectURL(blob);
+            const timestamp = new Date().toISOString().slice(0,19).replace(/:/g, '-');
             link.href = url;
-            link.setAttribute('download', `geoinzicht_layers_${new Date().toISOString().slice(0,19)}.csv`);
+            link.setAttribute('download', `geoinzicht_layers_${timestamp}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -520,7 +509,7 @@
         function copyCoordinates() {
             const center = map.getView().getCenter();
             const lonLat = ol.proj.toLonLat(center);
-            const coordsText = `${lonLat[0].toFixed(5)}, ${lonLat[1].toFixed(5)}`;
+            const coordsText = `${lonLat[0].toFixed(6)}, ${lonLat[1].toFixed(6)}`;
             navigator.clipboard.writeText(coordsText).then(() => {
                 showToast(`✓ Coordinates copied: ${coordsText}`);
             }).catch(() => {
@@ -528,6 +517,7 @@
             });
         }
 
+        // Make export functions globally available
         window.exportMapAsImage = exportMapAsImage;
         window.exportLayerData = exportLayerData;
         window.copyCoordinates = copyCoordinates;
