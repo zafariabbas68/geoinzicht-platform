@@ -1580,3 +1580,94 @@ def generate_lst_gif(request):
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
+
+# ============ ANIMATION ENDPOINTS ============
+
+@csrf_exempt
+def get_ndvi_animation(request):
+    """Get NDVI animation frames for Netherlands"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands_geom = get_netherlands_geometry()
+        
+        # Get MODIS NDVI data for multiple years
+        modis = ee.ImageCollection('MODIS/061/MOD13A2') \
+            .select('NDVI') \
+            .filterBounds(netherlands_geom) \
+            .filterDate('2015-01-01', '2024-12-31')
+        
+        # Create yearly composites
+        years = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
+        frames = []
+        
+        for year in years:
+            start_date = f'{year}-07-01'
+            end_date = f'{year}-08-01'
+            
+            yearly = modis.filterDate(start_date, end_date).median().clip(netherlands_geom)
+            
+            map_id = yearly.getMapId({
+                'min': 0,
+                'max': 8000,
+                'palette': ['#8B4513', '#D2B48C', '#9ACD32', '#32CD32', '#228B22', '#006400', '#00441B']
+            })
+            frames.append({'year': year, 'url': map_id['tile_fetcher'].url_format})
+        
+        return JsonResponse({
+            'success': True,
+            'frames': frames,
+            'total_frames': len(frames),
+            'description': 'NDVI Time Series Netherlands 2015-2024 (July composites)'
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+@csrf_exempt
+def get_lst_animation(request):
+    """Get LST animation frames for Netherlands"""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    if not EE_AVAILABLE:
+        return JsonResponse({'success': False, 'error': 'Earth Engine not initialized'}, status=503)
+    
+    try:
+        netherlands_geom = get_netherlands_geometry()
+        
+        # Get Landsat LST data for multiple years
+        years = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
+        frames = []
+        
+        for year in years:
+            start_date = f'{year}-07-01'
+            end_date = f'{year}-08-01'
+            
+            collection = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2') \
+                .filterBounds(netherlands_geom) \
+                .filterDate(start_date, end_date) \
+                .filter(ee.Filter.lt('CLOUD_COVER', 30))
+            
+            if collection.size().getInfo() > 0:
+                lst = collection.median().select('ST_B10').subtract(273.15).clip(netherlands_geom)
+                
+                map_id = lst.getMapId({
+                    'min': 15,
+                    'max': 30,
+                    'palette': ['#2c7bb6', '#abd9e9', '#ffffbf', '#fdae61', '#d7191c']
+                })
+                frames.append({'year': year, 'url': map_id['tile_fetcher'].url_format})
+        
+        return JsonResponse({
+            'success': True,
+            'frames': frames,
+            'total_frames': len(frames),
+            'description': 'LST Time Series Netherlands 2015-2023 (July composites)'
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+

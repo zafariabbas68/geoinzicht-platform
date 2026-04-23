@@ -1,276 +1,279 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>GeoInzicht Pro | Advanced Geospatial Intelligence Platform</title>
+
+    <!-- OpenLayers -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v9.2.4/ol.css">
     <script src="https://cdn.jsdelivr.net/npm/ol@v9.2.4/dist/ol.js"></script>
+
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: #0f172a; overflow-x: hidden; }
-        #map { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; }
-        
-        .hero-section {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(30,41,59,0.92));
-            backdrop-filter: blur(12px);
-            z-index: 5000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow-y: auto;
-            padding: 80px 20px 60px;
+        body { font-family: 'Inter', sans-serif; background: #1a1a1a; overflow-x: hidden; }
+        #map { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 0; }
+
+        :root {
+            --primary: #ea580c;
+            --primary-dark: #c2410c;
+            --primary-light: #f97316;
+            --dark-bg: #1a1a1a;
         }
-        .hero-section.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-        .hero-container { max-width: 1300px; width: 100%; margin: 0 auto; }
-        .hero-header { text-align: center; margin-bottom: 40px; }
-        .hero-icon { width: 80px; height: 80px; background: linear-gradient(135deg, #38bdf8, #818cf8); border-radius: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; animation: float 3s ease-in-out infinite; }
+
+        .content-wrapper { position: relative; z-index: 10; min-height: 100vh; background: linear-gradient(135deg, rgba(26,26,26,0.88), rgba(40,30,20,0.92)); }
+        .content-wrapper.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        .site-header { position: sticky; top: 0; background: rgba(26,26,26,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(234,88,12,0.3); z-index: 100; padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+        .logo-area { display: flex; align-items: center; gap: 1rem; }
+        .logo-icon { width: 48px; height: 48px; background: linear-gradient(135deg, #ea580c, #c2410c); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: white; }
+        .logo-text h1 { font-size: 1.4rem; font-weight: 700; background: linear-gradient(135deg, #fff, #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo-text p { font-size: 0.7rem; color: #a8a8a8; }
+        .header-buttons { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
+        .lang-switcher { display: flex; gap: 0.3rem; background: rgba(0,0,0,0.5); border-radius: 40px; padding: 0.2rem; border: 1px solid rgba(234,88,12,0.3); }
+        .lang-btn { background: transparent; border: none; padding: 0.3rem 0.8rem; border-radius: 30px; color: #a8a8a8; cursor: pointer; font-size: 0.7rem; }
+        .lang-btn.active { background: #ea580c; color: white; }
+        .btn-header { background: rgba(234,88,12,0.15); border: 1px solid rgba(234,88,12,0.3); padding: 0.5rem 1.2rem; border-radius: 40px; color: white; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; transition: all 0.3s; }
+        .btn-header:hover { background: rgba(234,88,12,0.3); transform: translateY(-2px); }
+
+        .hero-section { padding: 3rem 2rem; text-align: center; border-bottom: 1px solid rgba(234,88,12,0.2); }
+        .hero-icon { width: 90px; height: 90px; background: linear-gradient(135deg, #ea580c, #c2410c); border-radius: 28px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; animation: float 3s ease-in-out infinite; }
         @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .hero-icon i { font-size: 40px; color: white; }
-        .hero-title { font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #fff, #38bdf8, #a5f3fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
-        .hero-tagline { font-size: 1rem; color: #94a3b8; letter-spacing: 2px; }
-        
-        .description-section {
-            background: rgba(255,255,255,0.03);
-            border-radius: 20px;
-            padding: 25px;
-            margin-bottom: 30px;
-            border: 1px solid rgba(56,189,248,0.2);
-        }
-        .description-section p { color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; margin-bottom: 12px; }
-        .description-section i { color: #38bdf8; margin-right: 8px; }
-        
-        .basemap-section {
-            background: rgba(0,0,0,0.4);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 30px;
-            border: 1px solid rgba(56,189,248,0.2);
-        }
-        .basemap-section h3 { color: #38bdf8; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
-        .basemap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-        .basemap-card {
-            background: rgba(255,255,255,0.05);
-            border: 2px solid rgba(56,189,248,0.2);
-            border-radius: 12px;
-            padding: 12px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.3s;
-        }
-        .basemap-card:hover, .basemap-card.selected { background: rgba(56,189,248,0.15); border-color: #38bdf8; transform: translateY(-3px); }
-        .basemap-card i { font-size: 1.5rem; color: #38bdf8; margin-bottom: 8px; display: block; }
-        .basemap-card h4 { color: white; font-size: 0.8rem; }
-        .basemap-card p { color: #64748b; font-size: 0.6rem; }
-        
-        .stats-grid { display: flex; justify-content: center; gap: 40px; margin-bottom: 30px; flex-wrap: wrap; }
-        .stat-number { font-size: 1.8rem; font-weight: 700; color: #38bdf8; }
-        .stat-label { font-size: 0.7rem; color: #94a3b8; }
-        .enter-btn { background: linear-gradient(135deg, #38bdf8, #818cf8); border: none; padding: 14px 40px; border-radius: 40px; color: white; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; transition: all 0.3s; }
-        .enter-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(56,189,248,0.4); }
-        
-        .header { position: fixed; top: 0; left: 0; right: 0; background: rgba(15,23,42,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(56,189,248,0.3); z-index: 1000; padding: 12px 30px; display: flex; align-items: center; justify-content: space-between; }
-        .logo { display: flex; align-items: center; gap: 12px; }
-        .logo-icon { width: 45px; height: 45px; background: linear-gradient(135deg, #38bdf8, #818cf8); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: white; }
-        .logo-text h1 { font-size: 1.3rem; font-weight: 700; background: linear-gradient(135deg, #fff, #a5f3fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .logo-text p { font-size: 0.7rem; color: #94a3b8; }
-        .header-buttons { display: flex; gap: 12px; }
-        .basemap-btn, .menu-btn { background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.3); padding: 8px 16px; border-radius: 30px; color: white; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.8rem; transition: all 0.3s; }
-        .basemap-btn:hover, .menu-btn:hover { background: rgba(56,189,248,0.3); transform: translateY(-2px); }
-        
-        .sidebar { position: fixed; top: 80px; right: 20px; width: 480px; background: rgba(15,23,42,0.98); backdrop-filter: blur(20px); border-radius: 20px; border: 1px solid rgba(56,189,248,0.2); z-index: 100; transform: translateX(100%); transition: transform 0.3s ease; overflow: hidden; max-height: calc(100vh - 100px); display: flex; flex-direction: column; }
-        .sidebar.open { transform: translateX(0); }
-        .toggle-btn { position: fixed; top: 100px; right: 20px; width: 45px; height: 45px; background: linear-gradient(135deg, #38bdf8, #818cf8); border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 101; color: white; }
-        
-        .category-tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 12px; background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(56,189,248,0.2); }
-        .category-btn { background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.2); padding: 8px 12px; border-radius: 8px; color: #94a3b8; cursor: pointer; font-size: 0.7rem; display: inline-flex; align-items: center; gap: 6px; }
-        .category-btn:hover, .category-btn.active { background: rgba(56,189,248,0.3); border-color: #38bdf8; color: #38bdf8; }
-        
-        .layer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px; overflow-y: auto; max-height: calc(100vh - 300px); }
-        .layer-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(56,189,248,0.1); border-radius: 10px; padding: 10px; cursor: pointer; transition: all 0.3s; }
-        .layer-card:hover { background: rgba(56,189,248,0.1); border-color: #38bdf8; transform: translateY(-2px); }
-        .layer-card h4 { color: white; font-size: 0.75rem; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-        .layer-card p { color: #94a3b8; font-size: 0.6rem; line-height: 1.3; }
-        
-        .active-layers { padding: 12px; border-top: 1px solid rgba(56,189,248,0.2); max-height: 150px; overflow-y: auto; }
-        .active-layer-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: rgba(255,255,255,0.05); border-radius: 6px; margin-bottom: 4px; font-size: 0.65rem; }
-        .remove-btn { background: rgba(220,53,69,0.2); border: none; color: #ef4444; cursor: pointer; padding: 2px 8px; border-radius: 4px; }
-        
+        .hero-icon i { font-size: 45px; color: white; }
+        .hero-title { font-family: 'Playfair Display', serif; font-size: 3.2rem; font-weight: 800; background: linear-gradient(135deg, #fff, #f97316, #fed7aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-subtitle { font-size: 1rem; color: #d4d4d8; max-width: 600px; margin: 0 auto; }
+
+        .stats-row { display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; padding: 2rem; border-top: 1px solid rgba(234,88,12,0.2); border-bottom: 1px solid rgba(234,88,12,0.2); }
+        .stat-card { text-align: center; padding: 0.5rem 1.5rem; }
+        .stat-number { font-size: 2rem; font-weight: 800; color: #f97316; }
+        .stat-label { font-size: 0.75rem; color: #a8a8a8; }
+
+        .features-section { padding: 2rem; }
+        .section-title { text-align: center; font-size: 1.5rem; font-weight: 600; color: white; margin-bottom: 1.5rem; }
+        .section-title span { background: linear-gradient(135deg, #f97316, #fed7aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
+        .feature-card { background: rgba(26,26,26,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(234,88,12,0.2); border-radius: 1rem; padding: 1.5rem; transition: all 0.3s; }
+        .feature-card:hover { transform: translateY(-5px); border-color: #ea580c; background: rgba(234,88,12,0.1); }
+        .feature-icon { width: 50px; height: 50px; background: rgba(234,88,12,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; font-size: 24px; color: #f97316; }
+        .feature-card h3 { color: white; font-size: 1rem; margin-bottom: 0.5rem; }
+        .feature-card p { color: #a8a8a8; font-size: 0.75rem; }
+
+        .basemap-section { padding: 2rem; background: rgba(0,0,0,0.3); margin: 0 2rem 2rem; border-radius: 1rem; border: 1px solid rgba(234,88,12,0.2); }
+        .basemap-title { color: #f97316; font-size: 1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .basemap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; }
+        .basemap-option { background: rgba(255,255,255,0.05); border: 1px solid rgba(234,88,12,0.2); border-radius: 0.75rem; padding: 0.8rem; text-align: center; cursor: pointer; transition: all 0.2s; color: white; }
+        .basemap-option:hover, .basemap-option.selected { background: rgba(234,88,12,0.2); border-color: #ea580c; }
+        .basemap-option i { font-size: 1.2rem; margin-bottom: 0.3rem; display: block; color: #f97316; }
+        .basemap-option small { font-size: 0.6rem; color: #a8a8a8; display: block; }
+
+        .button-group { display: flex; justify-content: center; gap: 1rem; max-width: 500px; margin: 0 auto; }
+        .enter-btn, .back-btn { display: inline-block; width: calc(50% - 1rem); margin: 0 0.5rem 2rem; background: linear-gradient(135deg, #ea580c, #c2410c); border: none; padding: 1rem; border-radius: 50px; color: white; font-size: 1rem; font-weight: 600; cursor: pointer; text-align: center; }
+        .back-btn { background: linear-gradient(135deg, #475569, #334155); }
+
+        .sidebar { position: fixed; top: 50%; right: 20px; transform: translateY(-50%); width: 420px; background: rgba(26,26,26,0.98); backdrop-filter: blur(20px); border-radius: 20px; border: 1px solid rgba(234,88,12,0.3); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; overflow: hidden; max-height: 85vh; display: flex; flex-direction: column; }
+        .sidebar.open { opacity: 1; visibility: visible; transform: translateY(-50%) translateX(0); }
+        .toggle-btn { position: fixed; top: 50%; right: 20px; transform: translateY(-50%); width: 45px; height: 45px; background: #ea580c; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1001; color: white; }
+        .sidebar-header { padding: 1rem; background: linear-gradient(135deg, rgba(234,88,12,0.2), rgba(234,88,12,0.05)); border-bottom: 1px solid rgba(234,88,12,0.2); display: flex; justify-content: space-between; align-items: center; }
+        .sidebar-header h3 { color: #f97316; font-size: 1rem; }
+        .close-sidebar-btn { background: rgba(220,53,69,0.2); border: none; color: #ef4444; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
+
+        .category-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 1rem; background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(234,88,12,0.2); }
+        .category-btn { background: rgba(234,88,12,0.1); border: 1px solid rgba(234,88,12,0.2); padding: 6px 12px; border-radius: 30px; color: #d4d4d8; cursor: pointer; font-size: 0.7rem; }
+        .category-btn.active, .category-btn:hover { background: #ea580c; border-color: #ea580c; color: white; }
+
+        .layer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 1rem; overflow-y: auto; max-height: 400px; }
+        .layer-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(234,88,12,0.15); border-radius: 10px; padding: 10px; cursor: pointer; }
+        .layer-card:hover { background: rgba(234,88,12,0.1); border-color: #ea580c; }
+        .layer-card h4 { color: white; font-size: 0.75rem; display: flex; align-items: center; gap: 6px; }
+        .layer-card p { color: #a8a8a8; font-size: 0.6rem; margin-top: 4px; }
+
+        .active-layers { padding: 0.8rem; border-top: 1px solid rgba(234,88,12,0.2); max-height: 150px; overflow-y: auto; }
+        .active-layer-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: rgba(255,255,255,0.05); border-radius: 6px; margin-bottom: 4px; font-size: 0.7rem; }
+        .remove-btn { background: rgba(220,53,69,0.2); border: none; color: #ef4444; cursor: pointer; padding: 2px 8px; border-radius: 6px; }
+
+        .legend-panel { position: fixed; bottom: 120px; left: 20px; background: rgba(26,26,26,0.98); backdrop-filter: blur(20px); border-radius: 16px; border: 1px solid rgba(234,88,12,0.4); z-index: 1000; width: 320px; display: none; flex-direction: column; max-height: 500px; overflow-y: auto; }
+        .legend-panel.show { display: flex; }
+        .legend-header { padding: 12px 16px; background: linear-gradient(135deg, rgba(234,88,12,0.2), rgba(234,88,12,0.05)); border-bottom: 1px solid rgba(234,88,12,0.3); border-radius: 16px 16px 0 0; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #1a1a1a; }
+        .legend-header h4 { color: #f97316; font-size: 0.8rem; }
+        .legend-close { background: rgba(220,53,69,0.2); border: none; color: #ef4444; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+        .legend-content { padding: 14px; }
+        .legend-title { font-size: 0.85rem; font-weight: 600; color: #f97316; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .legend-desc { color: #d4d4d8; font-size: 0.7rem; line-height: 1.5; margin-bottom: 12px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; }
+        .legend-colors { margin: 10px 0; }
+        .legend-color-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.65rem; }
+        .legend-color-box { width: 24px; height: 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); }
+        .legend-color-label { color: #d4d4d8; flex: 1; }
+        .legend-value { color: #a8a8a8; font-family: monospace; font-size: 0.6rem; }
+        .legend-source { font-size: 0.6rem; color: #a8a8a8; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(234,88,12,0.2); display: flex; align-items: center; gap: 8px; }
+
         .iot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
         .iot-card { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 8px; text-align: center; }
-        .iot-value { font-size: 1rem; font-weight: 700; color: #38bdf8; }
-        .iot-label { font-size: 0.6rem; color: #94a3b8; }
-        
-        .legend-panel {
-            position: fixed;
-            bottom: 100px;
-            left: 20px;
-            background: rgba(15,23,42,0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 16px;
-            border: 1px solid rgba(56,189,248,0.4);
-            z-index: 1000;
-            width: 320px;
-            display: none;
-            flex-direction: column;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
-        }
-        .legend-panel.show { display: flex; }
-        .legend-header { padding: 12px 16px; background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(56,189,248,0.05)); border-bottom: 1px solid rgba(56,189,248,0.3); border-radius: 16px 16px 0 0; display: flex; justify-content: space-between; align-items: center; }
-        .legend-header h4 { color: #38bdf8; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-        .legend-close { background: rgba(220,53,69,0.2); border: none; color: #ef4444; cursor: pointer; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .legend-content { padding: 14px; max-height: 400px; overflow-y: auto; }
-        .legend-desc { color: #cbd5e1; font-size: 0.7rem; line-height: 1.5; margin-bottom: 12px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; }
-        .legend-source { font-size: 0.6rem; color: #64748b; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(56,189,248,0.2); display: flex; align-items: center; gap: 8px; }
-        
-        .animation-modal {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: linear-gradient(135deg, #1e293b, #0f172a);
-            border-radius: 20px;
-            border: 1px solid rgba(56,189,248,0.3);
-            z-index: 7000;
-            width: 90%;
-            max-width: 900px;
-            max-height: 85vh;
-            overflow: hidden;
-            display: none;
-            flex-direction: column;
-        }
-        .animation-modal.show { display: flex; }
-        .modal-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 6999; display: none; }
-        .modal-backdrop.show { display: block; }
-        .modal-header { padding: 15px 20px; border-bottom: 1px solid rgba(56,189,248,0.2); display: flex; justify-content: space-between; align-items: center; }
-        .modal-header h3 { color: #38bdf8; }
-        .close-btn { background: rgba(220,53,69,0.2); border: none; color: #ef4444; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
-        .modal-body { padding: 20px; overflow-y: auto; text-align: center; }
-        .gif-container img { max-width: 100%; border-radius: 10px; }
-        .year-badge { display: inline-block; background: #38bdf8; color: #0f172a; padding: 5px 10px; border-radius: 20px; font-size: 0.7rem; margin: 5px; }
-        
-        .basemap-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); backdrop-filter: blur(10px); z-index: 6000; align-items: center; justify-content: center; }
-        .basemap-container { background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 24px; padding: 25px; max-width: 500px; width: 90%; border: 1px solid rgba(56,189,248,0.3); }
-        .basemap-container h2 { color: #38bdf8; margin-bottom: 15px; }
-        .basemap-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 20px 0; }
-        .basemap-opt { background: rgba(255,255,255,0.05); border: 2px solid rgba(56,189,248,0.2); border-radius: 10px; padding: 12px; cursor: pointer; text-align: center; transition: all 0.3s; }
-        .basemap-opt:hover, .basemap-opt.selected { border-color: #38bdf8; background: rgba(56,189,248,0.15); }
-        .basemap-opt i { font-size: 1.5rem; color: #38bdf8; margin-bottom: 5px; display: block; }
-        
-        .toast { position: fixed; bottom: 20px; left: 20px; background: #22c55e; color: white; padding: 10px 16px; border-radius: 8px; z-index: 2000; display: none; font-size: 0.75rem; }
-        .coords { position: fixed; bottom: 15px; right: 20px; background: rgba(0,0,0,0.7); padding: 4px 10px; border-radius: 20px; color: #94a3b8; font-size: 9px; font-family: monospace; z-index: 1000; }
+        .iot-value { font-size: 1rem; font-weight: 700; color: #f97316; }
+
+        .toast { position: fixed; bottom: 20px; right: 20px; background: #ea580c; color: white; padding: 8px 16px; border-radius: 40px; z-index: 2000; display: none; font-size: 0.75rem; }
+        .coords { position: fixed; bottom: 15px; left: 15px; background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 20px; color: #d4d4d8; font-size: 9px; z-index: 1000; }
         .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 3000; display: none; justify-content: center; align-items: center; }
-        .spinner { width: 40px; height: 40px; border: 3px solid rgba(56,189,248,0.3); border-top-color: #38bdf8; border-radius: 50%; animation: spin 1s linear infinite; }
+        .spinner { width: 40px; height: 40px; border: 3px solid rgba(234,88,12,0.3); border-top-color: #ea580c; border-radius: 50%; animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-        
-        .footer { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,23,42,0.95); border-top: 1px solid rgba(56,189,248,0.2); z-index: 999; padding: 8px 20px; text-align: center; font-size: 0.6rem; color: #64748b; }
-        
+
+        .footer { background: rgba(26,26,26,0.95); border-top: 1px solid rgba(234,88,12,0.2); padding: 2rem 2rem 1rem; margin-top: 2rem; }
+        .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; }
+        .footer-section h4 { color: #f97316; font-size: 0.85rem; margin-bottom: 0.8rem; }
+        .footer-section p, .footer-section a { color: #a8a8a8; font-size: 0.7rem; text-decoration: none; display: block; margin-bottom: 0.4rem; }
+        .social-links { display: flex; gap: 1rem; margin-top: 0.5rem; }
+        .footer-bottom { text-align: center; padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.65rem; color: #a8a8a8; }
+
         canvas { max-height: 100px; width: 100%; margin-top: 10px; }
-        ::-webkit-scrollbar { width: 4px; }
-        @media (max-width: 768px) { .sidebar { width: 100%; right: 0; } .layer-grid { grid-template-columns: 1fr; } .hero-title { font-size: 2rem; } .legend-panel { width: 280px; bottom: 70px; left: 10px; } }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 95%; right: 2.5%; top: auto; bottom: 10px; transform: translateY(0); max-height: 80vh; }
+            .sidebar.open { transform: translateY(0); }
+            .toggle-btn { top: auto; bottom: 20px; right: 20px; transform: translateY(0); }
+            .layer-grid { grid-template-columns: 1fr; }
+            .hero-title { font-size: 2rem; }
+            .legend-panel { width: 280px; }
+        }
     </style>
 </head>
 <body>
+
     <div id="map"></div>
-    <div class="coords" id="coords">📍 Amsterdam, Netherlands</div>
-    
-    <!-- Hero Section -->
-    <div class="hero-section" id="heroSection">
-        <div class="hero-container">
-            <div class="hero-header">
-                <div class="hero-icon"><i class="fas fa-cube"></i></div>
-                <h1 class="hero-title">GeoInzicht Pro</h1>
-                <p class="hero-tagline">Advanced Geospatial Intelligence Platform</p>
-            </div>
-            
-            <div class="description-section">
-                <p><i class="fas fa-satellite"></i> <strong>GeoInzicht Pro</strong> is a professional geospatial intelligence platform for the Netherlands, integrating Google Earth Engine, real-time IoT sensors, and INSPIRE-compliant datasets. The platform provides comprehensive analysis of land surface temperature, vegetation health, water resources, terrain modeling, transportation networks, nighttime lights, and climate trends.</p>
-                <p><i class="fas fa-chart-line"></i> With over 50 analysis layers including NDVI, LST, DEM, land cover classification, and 7 dedicated transportation layers (roads, railways, metro, tram, bus, cycling, transport hubs), GeoInzicht Pro delivers actionable insights for environmental monitoring, urban planning, and climate resilience.</p>
-                <p><i class="fas fa-film"></i> The platform also features time-series animations showing vegetation and temperature changes over the past decade, helping researchers and decision-makers understand long-term environmental patterns.</p>
-            </div>
-            
-            <div class="basemap-section">
-                <h3><i class="fas fa-map"></i> Select Your Base Map</h3>
-                <div class="basemap-grid" id="heroBasemapGrid">
-                    <div class="basemap-card" data-basemap="osm"><i class="fas fa-map"></i><h4>OpenStreetMap</h4><p>Standard street map</p></div>
-                    <div class="basemap-card" data-basemap="satellite"><i class="fas fa-satellite"></i><h4>Satellite</h4><p>USGS Satellite Imagery</p></div>
-                    <div class="basemap-card" data-basemap="topography"><i class="fas fa-mountain"></i><h4>Topography</h4><p>USGS Topographic Map</p></div>
-                    <div class="basemap-card" data-basemap="streets"><i class="fas fa-road"></i><h4>OSM Bright</h4><p>Detailed street map</p></div>
-                    <div class="basemap-card" data-basemap="humanitarian"><i class="fas fa-hands-helping"></i><h4>Humanitarian</h4><p>HOT style map</p></div>
-                    <div class="basemap-card" data-basemap="stamen"><i class="fas fa-palette"></i><h4>Stamen Terrain</h4><p>Beautiful terrain styling</p></div>
+
+    <!-- Main Content Wrapper -->
+    <div class="content-wrapper" id="contentWrapper">
+        <div class="site-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fas fa-cube"></i></div>
+                <div class="logo-text">
+                    <h1>GeoInzicht Pro</h1>
+                    <p>Advanced Geospatial Intelligence | Earth Engine + IoT</p>
                 </div>
             </div>
-            
-            <div class="stats-grid">
-                <div class="stat-item"><div class="stat-number">50+</div><div class="stat-label">Analysis Layers</div></div>
-                <div class="stat-item"><div class="stat-number">7</div><div class="stat-label">Transport Layers</div></div>
-                <div class="stat-item"><div class="stat-number">6</div><div class="stat-label">IoT Sensors</div></div>
-                <div class="stat-item"><div class="stat-number">10+</div><div class="stat-label">Animation Years</div></div>
+            <div class="header-buttons">
+                <div class="lang-switcher">
+                    <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
+                    <button class="lang-btn" onclick="setLanguage('nl')">NL</button>
+                </div>
+                <button class="btn-header" id="changeBasemapBtn"><i class="fas fa-map"></i> Basemap</button>
+                <button class="btn-header" id="openCatalogBtn"><i class="fas fa-layer-group"></i> Catalogue</button>
             </div>
-            
-            <button class="enter-btn" onclick="enterPlatform()"><i class="fas fa-arrow-right"></i> Enter Platform</button>
+        </div>
+
+        <div class="hero-section">
+            <div class="hero-icon"><i class="fas fa-cube"></i></div>
+            <h1 class="hero-title">GeoInzicht Pro</h1>
+            <p class="hero-subtitle">Advanced Geospatial Intelligence Platform for the Netherlands</p>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card"><div class="stat-number">50+</div><div class="stat-label">Analysis Layers</div></div>
+            <div class="stat-card"><div class="stat-number">7</div><div class="stat-label">Transport Layers</div></div>
+            <div class="stat-card"><div class="stat-number">6</div><div class="stat-label">IoT Sensors</div></div>
+            <div class="stat-card"><div class="stat-number">10+</div><div class="stat-label">Animation Years</div></div>
+        </div>
+
+        <div class="features-section">
+            <h2 class="section-title">Why <span>GeoInzicht Pro</span>?</h2>
+            <div class="features-grid">
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-satellite"></i></div><h3>Earth Engine Integration</h3><p>LST, NDVI, LULC, DEM, Slope, Aspect - Professional remote sensing</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-train"></i></div><h3>Transportation Networks</h3><p>Roads, railways, metro, tram, bus, cycling, transport hubs</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-water"></i></div><h3>Water & Spectral Indices</h3><p>NDWI, NDBI, wetlands, coastline, surface water</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-chart-line"></i></div><h3>Climate & Nighttime</h3><p>VIIRS, Urban Heat Island, Light pollution, Sea level rise</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-microchip"></i></div><h3>Live IoT & Trends</h3><p>Real-time temperature, humidity, AQI + climate charts</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-file-export"></i></div><h3>Export & Share</h3><p>PNG, CSV, coordinates - Easy result sharing</p></div>
+            </div>
+        </div>
+
+        <div class="basemap-section">
+            <div class="basemap-title"><i class="fas fa-map"></i> Select Your Base Map</div>
+            <div class="basemap-grid" id="heroBasemapGrid">
+                <div class="basemap-option" data-basemap="osm"><i class="fas fa-map"></i> OpenStreetMap <small>Standard</small></div>
+                <div class="basemap-option" data-basemap="satellite"><i class="fas fa-satellite"></i> Satellite <small>USGS</small></div>
+                <div class="basemap-option" data-basemap="topography"><i class="fas fa-mountain"></i> Topography <small>USGS Topo</small></div>
+                <div class="basemap-option" data-basemap="streets"><i class="fas fa-road"></i> OSM Bright <small>Detailed</small></div>
+                <div class="basemap-option" data-basemap="humanitarian"><i class="fas fa-hands-helping"></i> Humanitarian <small>HOT</small></div>
+                <div class="basemap-option" data-basemap="stamen"><i class="fas fa-palette"></i> Stamen Terrain <small>Beautiful</small></div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="enter-btn" id="enterPlatformBtn"><i class="fas fa-arrow-right"></i> Enter Platform</button>
+        </div>
+
+        <div class="footer">
+            <div class="footer-content">
+                <div class="footer-section"><h4><i class="fas fa-user-astronaut"></i> About</h4><p>Professional geospatial intelligence platform for the Netherlands</p></div>
+                <div class="footer-section"><h4><i class="fas fa-user"></i> Creator</h4><p>Ghulam Abbas Zafari<br>M.Sc. Geoinformatics Engineering</p></div>
+                <div class="footer-section"><h4><i class="fas fa-address-card"></i> Contact</h4><p>ghulamabbas.zafari@gmail.com<br>Milan, Italy</p></div>
+                <div class="footer-section"><h4><i class="fas fa-certificate"></i> Compliance</h4><p>INSPIRE | OGC | GEE</p></div>
+            </div>
+            <div class="footer-bottom"><p>© 2025 GeoInzicht Pro | Built with ❤️ by Ghulam Abbas Zafari</p></div>
         </div>
     </div>
-    
-    <!-- Header -->
-    <div class="header">
-        <div class="logo"><div class="logo-icon"><i class="fas fa-cube"></i></div><div class="logo-text"><h1>GeoInzicht Pro</h1><p>Advanced Geospatial Intelligence | 50+ Layers</p></div></div>
-        <div class="header-buttons">
-            <div class="basemap-btn" onclick="showBasemapSelector()"><i class="fas fa-map"></i> Change Basemap</div>
-            <div class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-layer-group"></i> Data Catalogus</div>
+
+    <!-- Map Mode Container -->
+    <div id="mapModeContainer" style="display: none;">
+        <div class="site-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fas fa-cube"></i></div>
+                <div class="logo-text"><h1>GeoInzicht Pro</h1><p>Advanced Geospatial Intelligence</p></div>
+            </div>
+            <div class="header-buttons">
+                <div class="lang-switcher">
+                    <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
+                    <button class="lang-btn" onclick="setLanguage('nl')">NL</button>
+                </div>
+                <button class="btn-header" id="changeBasemapBtn2"><i class="fas fa-map"></i> Basemap</button>
+                <button class="btn-header" id="openCatalogBtn2"><i class="fas fa-layer-group"></i> Catalogue</button>
+                <button class="btn-header" id="backToMainBtn" style="background: rgba(71,85,105,0.3);"><i class="fas fa-home"></i> Main Page</button>
+            </div>
         </div>
     </div>
-    
-    <!-- Sidebar -->
+
     <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-layer-group"></i> Data Catalogue</h3>
+            <button class="close-sidebar-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+        </div>
         <div class="category-tabs" id="categoryTabs"></div>
         <div class="layer-grid" id="layerGrid"></div>
-        <div class="active-layers"><h4 style="color:#38bdf8; font-size:0.7rem;">Active Layers (<span id="layerCount">0</span>)</h4><div id="activeLayerList"></div></div>
+        <div class="active-layers"><h4 style="color:#f97316; font-size:0.7rem;"><i class="fas fa-eye"></i> Active Layers (<span id="layerCount">0</span>)</h4><div id="activeLayerList"></div></div>
     </div>
-    <div class="toggle-btn" onclick="toggleSidebar()"><i class="fas fa-chevron-left" id="toggleIcon"></i></div>
-    
-    <!-- Legend Panel -->
+    <div class="toggle-btn" id="toggleSidebarBtn"><i class="fas fa-chevron-left"></i></div>
+
     <div class="legend-panel" id="legendPanel">
         <div class="legend-header"><h4><i class="fas fa-info-circle"></i> Layer Information</h4><button class="legend-close" onclick="closeLegend()"><i class="fas fa-times"></i></button></div>
         <div class="legend-content" id="legendContent"></div>
     </div>
-    
-    <!-- Animation Modal -->
-    <div class="modal-backdrop" id="modalBackdrop"></div>
-    <div class="animation-modal" id="animationModal">
-        <div class="modal-header"><h3 id="modalTitle">Animation</h3><button class="close-btn" onclick="closeAnimationModal()"><i class="fas fa-times"></i></button></div>
-        <div class="modal-body"><div class="gif-container"><img id="animationGif" src=""></div><div id="animationInfo" style="margin-top:15px; color:#94a3b8; font-size:0.7rem;"></div></div>
-    </div>
-    
-    <!-- Basemap Modal -->
-    <div class="basemap-modal" id="basemapModal">
-        <div class="basemap-container">
-            <h2><i class="fas fa-map"></i> Change Base Map</h2>
-            <div class="basemap-options" id="basemapOptions">
-                <div class="basemap-opt" data-basemap="osm"><i class="fas fa-map"></i><h4>OpenStreetMap</h4></div>
-                <div class="basemap-opt" data-basemap="satellite"><i class="fas fa-satellite"></i><h4>Satellite</h4></div>
-                <div class="basemap-opt" data-basemap="topography"><i class="fas fa-mountain"></i><h4>Topography</h4></div>
-                <div class="basemap-opt" data-basemap="streets"><i class="fas fa-road"></i><h4>OSM Bright</h4></div>
-                <div class="basemap-opt" data-basemap="humanitarian"><i class="fas fa-hands-helping"></i><h4>Humanitarian</h4></div>
-                <div class="basemap-opt" data-basemap="stamen"><i class="fas fa-palette"></i><h4>Stamen Terrain</h4></div>
-            </div>
-            <div style="display:flex; gap:10px;"><button onclick="changeBasemap()" style="flex:1; background:linear-gradient(135deg,#38bdf8,#818cf8); border:none; padding:12px; border-radius:40px; color:white; cursor:pointer;">Apply</button><button onclick="closeBasemapModal()" style="flex:1; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); padding:12px; border-radius:40px; color:white; cursor:pointer;">Cancel</button></div>
+
+    <div id="basemapModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.95); align-items:center; justify-content:center; z-index:5000;">
+        <div style="background:#1a1a1a; border-radius:1.5rem; padding:1.5rem; max-width:400px; width:90%; border:1px solid rgba(234,88,12,0.3);">
+            <h3 style="color:#f97316;">Choose a basemap</h3>
+            <div id="basemapList" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin:1rem 0;"></div>
+            <button onclick="closeBasemapModal()" style="background:#ea580c; border:none; padding:0.5rem; width:100%; border-radius:2rem; color:white; cursor:pointer;">Close</button>
         </div>
     </div>
-    
-    <div class="footer"><p>© 2025 GeoInzicht Pro | Created by Ghulam Abbas Zafari | Earth Observation & Remote Sensing | Netherlands</p></div>
+
     <div class="toast" id="toast"><span id="toastMsg"></span></div>
     <div class="loading-overlay" id="loading"><div class="spinner"></div><div id="loadingMsg">Loading...</div></div>
+    <div class="coords" id="coords">📍 Amsterdam, Netherlands</div>
 
     <script>
-        // Basemap configurations
+        let currentLang = 'en';
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            if (lang === 'en') document.querySelectorAll('.lang-btn')[0]?.classList.add('active');
+            else document.querySelectorAll('.lang-btn')[1]?.classList.add('active');
+        }
+        window.setLanguage = setLanguage;
+
         const basemaps = {
             osm: new ol.layer.Tile({ source: new ol.source.OSM(), visible: true }),
             satellite: new ol.layer.Tile({ source: new ol.source.TileWMS({ url: 'https://basemap.nationalmap.gov/arcgis/services/USGSImageryOnly/MapServer/WmsServer', params: { LAYERS: '0', TILED: true }, crossOrigin: 'Anonymous' }), visible: false }),
@@ -279,267 +282,68 @@
             humanitarian: new ol.layer.Tile({ source: new ol.source.TileWMS({ url: 'https://tiles.stadiamaps.com/tiles/hot/{z}/{x}/{y}{r}.png', params: {}, crossOrigin: 'Anonymous' }), visible: false }),
             stamen: new ol.layer.Tile({ source: new ol.source.TileWMS({ url: 'https://tiles.stadiamaps.com/tiles/stamen_terrain/{z}/{x}/{y}{r}.png', params: {}, crossOrigin: 'Anonymous' }), visible: false })
         };
-        
         let currentBasemapLayer = basemaps.osm;
-        let selectedBasemap = 'osm';
-        let heroSelectedBasemap = 'osm';
-        
         const map = new ol.Map({ target: 'map', layers: [basemaps.osm], view: new ol.View({ center: ol.proj.fromLonLat([4.8952, 52.3702]), zoom: 9 }) });
-        
         map.on('moveend', () => { const c = ol.proj.toLonLat(map.getView().getCenter()); document.getElementById('coords').innerHTML = `📍 ${c[0].toFixed(2)}°, ${c[1].toFixed(2)}°`; });
-        
-        // Hero basemap selection
-        document.querySelectorAll('#heroBasemapGrid .basemap-card').forEach(opt => {
-            opt.onclick = () => { document.querySelectorAll('#heroBasemapGrid .basemap-card').forEach(o=>o.classList.remove('selected')); opt.classList.add('selected'); heroSelectedBasemap = opt.dataset.basemap; };
+
+        let heroSelectedBasemap = 'osm';
+        document.querySelectorAll('#heroBasemapGrid .basemap-option').forEach(opt => {
+            opt.onclick = () => {
+                document.querySelectorAll('#heroBasemapGrid .basemap-option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                heroSelectedBasemap = opt.dataset.basemap;
+            };
         });
-        
-        function enterPlatform() {
-            document.getElementById('heroSection').classList.add('hidden');
+
+        document.getElementById('enterPlatformBtn').onclick = () => {
+            document.getElementById('contentWrapper').style.display = 'none';
+            document.getElementById('mapModeContainer').style.display = 'block';
+            toggleSidebar();
             showToast('Welcome to GeoInzicht Pro!');
+        };
+
+        function backToMainPage() {
+            while (activeLayersArr.length > 0) { map.removeLayer(activeLayersArr[0].layer); activeLayersArr.shift(); }
+            updateActiveLayers();
+            closeLegend();
+            document.getElementById('mapModeContainer').style.display = 'none';
+            document.getElementById('contentWrapper').style.display = 'block';
+            showToast('Returned to main page');
         }
-        
-        // Basemap functions
-        function showBasemapSelector() { document.getElementById('basemapModal').style.display = 'flex'; }
-        function closeBasemapModal() { document.getElementById('basemapModal').style.display = 'none'; }
-        function changeBasemap() {
-            let selected = document.querySelector('.basemap-opt.selected')?.dataset.basemap || 'osm';
+        document.getElementById('backToMainBtn')?.addEventListener('click', backToMainPage);
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+        window.toggleSidebar = toggleSidebar;
+        document.getElementById('toggleSidebarBtn').onclick = toggleSidebar;
+        document.getElementById('openCatalogBtn')?.addEventListener('click', toggleSidebar);
+        document.getElementById('openCatalogBtn2')?.addEventListener('click', toggleSidebar);
+
+        function showBasemapSelector() {
+            const container = document.getElementById('basemapList');
+            container.innerHTML = Object.keys(basemaps).map(key => `<button style="background:#2a2a2a; border:1px solid rgba(234,88,12,0.3); padding:0.5rem; border-radius:2rem; color:white; cursor:pointer;" onclick="changeBasemap('${key}')">${key}</button>`).join('');
+            document.getElementById('basemapModal').style.display = 'flex';
+        }
+        window.changeBasemap = function(type) {
             map.removeLayer(currentBasemapLayer);
-            currentBasemapLayer = basemaps[selected];
+            currentBasemapLayer = basemaps[type];
             currentBasemapLayer.setVisible(true);
             map.addLayer(currentBasemapLayer);
-            selectedBasemap = selected;
             closeBasemapModal();
-            showToast(`✓ Basemap changed to ${selected}`);
-        }
-        document.querySelectorAll('.basemap-opt').forEach(opt => { opt.onclick = () => { document.querySelectorAll('.basemap-opt').forEach(o=>o.classList.remove('selected')); opt.classList.add('selected'); }; });
-        
-        // Legend function
-        function showLegend(layerName, endpoint) {
-            const legendPanel = document.getElementById('legendPanel');
-            const legendContent = document.getElementById('legendContent');
-            
-            let legendHtml = '';
-            
-            // Detailed legends for specific layers
-            if (endpoint === 'lst') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>🌡️ Land Surface Temperature</strong><br>Measures the temperature of the Earth's surface using thermal infrared bands from Landsat 8 satellites. Higher values (red) indicate warmer surfaces like urban areas, while lower values (blue) represent cooler surfaces like water bodies and forests.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #2c7bb6"></div><span class="legend-color-label">🔵 Cool: 10-15°C</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #abd9e9"></div><span class="legend-color-label">🔷 Mild: 15-20°C</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #ffffbf"></div><span class="legend-color-label">🟡 Moderate: 20-25°C</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #fdae61"></div><span class="legend-color-label">🟠 Warm: 25-30°C</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #d7191c"></div><span class="legend-color-label">🔴 Hot: 30-35°C</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> Landsat 8 | 30m resolution | Summer composite</div>
-                `;
-            } else if (endpoint === 'ndvi') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>🌿 NDVI - Vegetation Health</strong><br>Normalized Difference Vegetation Index measures vegetation density and health. Higher values (green) indicate healthy, dense vegetation. Lower values (brown) represent bare soil, urban areas, or water.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #8B3A3A"></div><span class="legend-color-label">🟤 Barren/Urban</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #D2B48C"></div><span class="legend-color-label">🟤 Sparse vegetation</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #FFFF00"></div><span class="legend-color-label">🟡 Moderate vegetation</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #90EE90"></div><span class="legend-color-label">🟢 Healthy vegetation</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #006400"></div><span class="legend-color-label">🌲 Very healthy vegetation</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> Sentinel-2 | 10m resolution</div>
-                `;
-            } else if (endpoint === 'lulc') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>🗺️ Land Use/Land Cover</strong><br>Classification of land surface into different types including forests, grasslands, croplands, built-up areas, and water bodies.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #006400"></div><span class="legend-color-label">🌲 Forests</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #8B4513"></div><span class="legend-color-label">🌿 Shrubland</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #90EE90"></div><span class="legend-color-label">🍃 Grassland</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #F5DEB3"></div><span class="legend-color-label">🌾 Cropland</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #FF0000"></div><span class="legend-color-label">🏙️ Built-up</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #0000FF"></div><span class="legend-color-label">💧 Water</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> ESA WorldCover | 10m resolution | 2020</div>
-                `;
-            } else if (endpoint === 'elevation') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>⛰️ Digital Elevation Model</strong><br>Shows the elevation of the Earth's surface above sea level. Lower elevations (green) represent lowlands, while higher elevations (brown/white) represent hills and elevated areas.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #006400"></div><span class="legend-color-label">🟢 Low: 0-50m</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #90EE90"></div><span class="legend-color-label">🟢 50-100m</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #FFFF00"></div><span class="legend-color-label">🟡 100-150m</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #D2B48C"></div><span class="legend-color-label">🟤 150-200m</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #8B4513"></div><span class="legend-color-label">🟤 200-250m</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #FFFFFF"></div><span class="legend-color-label">⬜ High: 250-322m</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> SRTM | 30m resolution</div>
-                `;
-            } else if (endpoint === 'slope') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>📐 Slope Map</strong><br>Shows the steepness of terrain measured in degrees. Important for identifying areas prone to erosion or suitable for construction.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #4575b4"></div><span class="legend-color-label">🔵 Flat: 0-5°</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #91bfdb"></div><span class="legend-color-label">🔷 Gentle: 5-10°</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #ffffbf"></div><span class="legend-color-label">🟡 Moderate: 10-15°</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #fc8d59"></div><span class="legend-color-label">🟠 Steep: 15-20°</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #d73027"></div><span class="legend-color-label">🔴 Very Steep: 20-30°</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> Derived from SRTM DEM</div>
-                `;
-            } else if (endpoint === 'nightlights') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>🌙 Nighttime Lights</strong><br>Shows artificial light intensity at night. Brighter areas (yellow/white) indicate higher levels of urban development and economic activity.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #000000"></div><span class="legend-color-label">⬛ No lights</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #1a0a2e"></div><span class="legend-color-label">🟣 Rural areas</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #7b2d8e"></div><span class="legend-color-label">🟣 Suburban areas</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #ffcc33"></div><span class="legend-color-label">🟡 Urban centers</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #ffffff"></div><span class="legend-color-label">⬜ City cores</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> VIIRS DNB | 500m resolution</div>
-                `;
-            } else if (endpoint === 'population-density') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>👥 Population Density</strong><br>Shows population distribution in people per square kilometer. Higher densities (dark red) indicate major urban centers.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #ffffcc"></div><span class="legend-color-label">🟡 Low: 0-200</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #a1dab4"></div><span class="legend-color-label">🟢 200-500</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #41b6c4"></div><span class="legend-color-label">🔵 500-1000</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #2c7fb8"></div><span class="legend-color-label">🔵 1000-2000</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #253494"></div><span class="legend-color-label">🟣 2000-5000</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #800026"></div><span class="legend-color-label">🔴 High: 5000+</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> WorldPop | 100m resolution</div>
-                `;
-            } else if (endpoint === 'roads' || endpoint === 'railways' || endpoint === 'metro' || endpoint === 'tram' || endpoint === 'bus' || endpoint === 'cycling' || endpoint === 'transport-hubs') {
-                let transportName = '';
-                let transportIcon = '';
-                if (endpoint === 'roads') { transportName = 'Road Network'; transportIcon = '🛣️'; }
-                else if (endpoint === 'railways') { transportName = 'Railway Network'; transportIcon = '🚂'; }
-                else if (endpoint === 'metro') { transportName = 'Metro/Subway'; transportIcon = '🚇'; }
-                else if (endpoint === 'tram') { transportName = 'Tram/Light Rail'; transportIcon = '🚊'; }
-                else if (endpoint === 'bus') { transportName = 'Bus Network'; transportIcon = '🚌'; }
-                else if (endpoint === 'cycling') { transportName = 'Cycling Network'; transportIcon = '🚲'; }
-                else { transportName = 'Transport Hubs'; transportIcon = '🚉'; }
-                
-                legendHtml = `
-                    <div class="legend-desc"><strong>${transportIcon} ${transportName}</strong><br>Transportation infrastructure layer showing ${transportName.toLowerCase()} across the Netherlands. Useful for urban planning, navigation, and infrastructure analysis.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #FF6B6B"></div><span class="legend-color-label">🔴 Transportation corridors</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> Sentinel-1 SAR / VIIRS | Multiple resolutions</div>
-                `;
-            } else if (endpoint === 'water' || endpoint === 'coastline') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>💧 ${layerName}</strong><br>Water bodies and coastline detection for the Netherlands. Essential for water resource management and coastal monitoring.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #0000ff"></div><span class="legend-color-label">💙 Water / Coastline</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> JRC Global Surface Water</div>
-                `;
-            } else if (endpoint === 'wetlands') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>🌿 Wetlands</strong><br>Identifies marsh areas, swamps, and other wetland ecosystems important for biodiversity and water purification.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #4A90E2"></div><span class="legend-color-label">💙 Wetland areas</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> ESA WorldCover</div>
-                `;
-            } else if (endpoint === 'ndwi') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>💧 NDWI - Water Index</strong><br>Normalized Difference Water Index highlights water bodies. Positive values (blue) indicate water, negative values indicate land.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #8B4513"></div><span class="legend-color-label">🤎 Land</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #FFFFFF"></div><span class="legend-color-label">⬜ Transition</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #0000FF"></div><span class="legend-color-label">💙 Water bodies</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> Sentinel-2 | 10m resolution</div>
-                `;
-            } else if (endpoint === 'ndbi') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>🏙️ NDBI - Urban Index</strong><br>Normalized Difference Built-up Index highlights urban and built-up areas. Higher values (red) indicate denser urban development.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #228B22"></div><span class="legend-color-label">🌿 Vegetation</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #FFFF00"></div><span class="legend-color-label">🟡 Transition</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #FF0000"></div><span class="legend-color-label">🔴 Urban/Built-up</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> Landsat 8 | 30m resolution</div>
-                `;
-            } else if (endpoint === 'treecover') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>🌳 Tree Cover Density</strong><br>Shows the percentage of tree canopy coverage per pixel. Higher values (green) indicate denser forest cover.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #ffffff"></div><span class="legend-color-label">⬜ 0% (No cover)</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #90EE90"></div><span class="legend-color-label">🟢 50% (Moderate)</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #228b22"></div><span class="legend-color-label">🌲 100% (Dense forest)</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> Hansen Global Forest Change</div>
-                `;
-            } else if (endpoint === 'urban-heat-island') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>🔥 Urban Heat Island</strong><br>Shows temperature differences between urban areas and surrounding rural areas. Cities are typically warmer due to human activities and infrastructure.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #2c7bb6"></div><span class="legend-color-label">🔵 Cooler areas</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #ffffbf"></div><span class="legend-color-label">🟡 Transition zones</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #d7191c"></div><span class="legend-color-label">🔴 Urban heat islands</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> Landsat 8 + Land Cover</div>
-                `;
-            } else if (endpoint === 'light-pollution') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>💡 Light Pollution</strong><br>Measures artificial sky brightness and light pollution levels. Higher levels indicate more severe light pollution affecting astronomy and ecosystems.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #000000"></div><span class="legend-color-label">⬛ Dark skies</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #1a0a2e"></div><span class="legend-color-label">🟣 Low pollution</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #8a3a9e"></div><span class="legend-color-label">🟣 Moderate pollution</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #ffaa44"></div><span class="legend-color-label">🟡 Severe pollution</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> VIIRS DNB</div>
-                `;
-            } else if (endpoint === 'hillshade') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>🌄 Hillshade</strong><br>Creates a 3D-like visualization of terrain by simulating sunlight and shadows. Helps understand topographic features.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: linear-gradient(90deg, #000000, #FFFFFF); width: 100%; height: 20px; border-radius: 4px;"></div><span class="legend-color-label">⬛ Shadow → Light ⬜</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> Derived from SRTM DEM</div>
-                `;
-            } else if (endpoint === 'aspect') {
-                legendHtml = `
-                    <div class="legend-desc"><strong>🧭 Aspect Map</strong><br>Shows the direction that slopes face. Important for understanding solar exposure, wind patterns, and ecological conditions.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #d73027"></div><span class="legend-color-label">🔴 North (0°)</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #fc8d59"></div><span class="legend-color-label">🟠 East (90°)</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #ffffbf"></div><span class="legend-color-label">🟡 South (180°)</span></div>
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: #74add1"></div><span class="legend-color-label">🔵 West (270°)</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> Derived from SRTM DEM</div>
-                `;
-            } else {
-                legendHtml = `
-                    <div class="legend-desc"><strong>${layerName}</strong><br>Professional geospatial layer for the Netherlands using satellite Earth observation data. Click on layer cards to load and visualize different environmental, transportation, and climate datasets.</div>
-                    <div class="legend-colors">
-                        <div class="legend-color-item"><div class="legend-color-box" style="background: linear-gradient(90deg, #2c7bb6, #abd9e9, #ffffbf, #fdae61, #d7191c); width: 100%; height: 20px; border-radius: 4px;"></div><span class="legend-color-label">Low → High Intensity</span></div>
-                    </div>
-                    <div class="legend-source"><i class="fas fa-database"></i> Earth Engine / Satellite Imagery</div>
-                `;
-            }
-            
-            legendContent.innerHTML = legendHtml;
-            legendPanel.classList.add('show');
-            
-            // Auto-hide after 25 seconds
-            setTimeout(() => { if(legendPanel.classList.contains('show')) closeLegend(); }, 25000);
-        }
-        
-        function closeLegend() { document.getElementById('legendPanel').classList.remove('show'); }
-        
-        // Layer Database - Complete with all categories
-        const layers = {
+            showToast(`Basemap changed to ${type}`);
+        };
+        function closeBasemapModal() { document.getElementById('basemapModal').style.display = 'none'; }
+        document.getElementById('changeBasemapBtn')?.addEventListener('click', showBasemapSelector);
+        document.getElementById('changeBasemapBtn2')?.addEventListener('click', showBasemapSelector);
+
+        // Layer Database
+        const layersDB = {
             animation: [
-                { name: "🎬 NDVI Time Series Animation", type: "ndvi_gif", icon: "fa-chart-line", desc: "Vegetation health animation 2015-2024" },
-                { name: "🎬 LST Time Series Animation", type: "lst_gif", icon: "fa-temperature-high", desc: "Temperature animation 2015-2023" }
+                { name: "🎬 NDVI Time Series", type: "ndvi", icon: "fa-chart-line", desc: "Vegetation animation 2015-2024" },
+                { name: "🎬 LST Time Series", type: "lst", icon: "fa-temperature-high", desc: "Temperature animation 2015-2024" }
             ],
             transportation: [
-                { name: "Road Network", endpoint: "roads", icon: "fa-road", desc: "Major roads from Sentinel-1 SAR" },
-                { name: "Railway Network", endpoint: "railways", icon: "fa-train", desc: "Train lines from VIIRS" },
+                { name: "Road Network", endpoint: "roads", icon: "fa-road", desc: "Sentinel-1 SAR" },
+                { name: "Railway Network", endpoint: "railways", icon: "fa-train", desc: "VIIRS nightlights" },
                 { name: "Metro/Subway", endpoint: "metro", icon: "fa-subway", desc: "Underground lines" },
                 { name: "Tram/Light Rail", endpoint: "tram", icon: "fa-street-view", desc: "Tram networks" },
                 { name: "Bus Network", endpoint: "bus", icon: "fa-bus", desc: "Bus routes" },
@@ -547,7 +351,7 @@
                 { name: "Transport Hubs", endpoint: "transport-hubs", icon: "fa-map-marker-alt", desc: "Stations, airports" }
             ],
             climate: [
-                { name: "Land Surface Temperature", endpoint: "lst", icon: "fa-temperature-high", desc: "Landsat 8 thermal", params: "year=2023&month=7" },
+                { name: "Land Surface Temp", endpoint: "lst", icon: "fa-temperature-high", desc: "Landsat 8 thermal", params: "year=2023&month=7" },
                 { name: "Land Use/Land Cover", endpoint: "lulc", icon: "fa-map", desc: "ESA WorldCover" },
                 { name: "NDVI Vegetation", endpoint: "ndvi", icon: "fa-leaf", desc: "Vegetation health", params: "year=2023&month=6" }
             ],
@@ -571,18 +375,16 @@
                 { name: "Light Pollution", endpoint: "light-pollution", icon: "fa-lightbulb", desc: "Sky brightness" },
                 { name: "Population Density", endpoint: "population-density", icon: "fa-users", desc: "People/km²" }
             ],
-            iot: [
-                { name: "📡 IoT Real-time Monitoring", type: "iot", icon: "fa-microchip", desc: "Live environmental sensors" }
-            ],
+            iot: [{ name: "📡 IoT & Climate Trends", type: "iot_full" }],
             export: [
-                { name: "📸 Export Map as PNG", type: "export_png", icon: "fa-camera", desc: "Save current map view" },
-                { name: "📄 Export Layer Data (CSV)", type: "export_csv", icon: "fa-file-csv", desc: "Download layer information" },
+                { name: "📸 Export as PNG", type: "export_png", icon: "fa-camera", desc: "Save current map view" },
+                { name: "📄 Export CSV", type: "export_csv", icon: "fa-file-csv", desc: "Download active layers list" },
                 { name: "📍 Copy Coordinates", type: "copy_coords", icon: "fa-copy", desc: "Copy center coordinates" }
             ]
         };
-        
+
         const categories = [
-            { id: 'animation', name: '🎬 Animations', icon: 'fa-film' },
+            { id: 'animation', name: '🎬 Time Series', icon: 'fa-film' },
             { id: 'transportation', name: '🚉 Transportation', icon: 'fa-train' },
             { id: 'climate', name: '🌡️ Climate', icon: 'fa-cloud-sun' },
             { id: 'terrain', name: '⛰️ Terrain', icon: 'fa-mountain' },
@@ -591,280 +393,192 @@
             { id: 'iot', name: '📡 IoT', icon: 'fa-microchip' },
             { id: 'export', name: '📤 Export', icon: 'fa-download' }
         ];
-        
-        let activeLayers = [], currentCategory = 'animation';
-        let iotInterval = null, iotChart = null, iotData = [];
-        let tempChart, seaChart;
-        
-        const climateData = {
-            historical: { labels: ['1901','1950','2000','2023'], temps: [-0.8,-0.3,0.6,1.4] },
-            low: { labels: ['2030','2050','2070','2100'], temps: [1.2,1.7,1.9,2.1] },
-            high: { labels: ['2030','2050','2070','2100'], temps: [1.5,3.0,4.5,5.5] },
-            seaLevel: { labels: ['2030','2050','2070','2100'], low: [10,28,48,70], high: [15,45,88,180] }
+
+        let activeLayersArr = [], currentCategory = 'animation';
+        let iotInterval = null, iotChart = null, iotData = [], tempChart, seaChart;
+        const climateData = { historical: { labels: ['1901','1950','2000','2023'], temps: [-0.8,-0.3,0.6,1.4] }, low: { labels: ['2030','2050','2070','2100'], temps: [1.2,1.7,1.9,2.1] }, high: { labels: ['2030','2050','2070','2100'], temps: [1.5,3.0,4.5,5.5] }, seaLevel: { labels: ['2030','2050','2070','2100'], low: [10,28,48,70], high: [15,45,88,180] } };
+
+        const legendDatabase = {
+            lst: { title: "🌡️ Land Surface Temperature", desc: "Measures surface temperature. Blue = cool (10-15°C), Red = hot (30-35°C).", colors: [{ color: "#2c7bb6", label: "Cool 10-15°C", value: "Water, forests" }, { color: "#abd9e9", label: "Mild 15-20°C", value: "Grasslands" }, { color: "#ffffbf", label: "Moderate 20-25°C", value: "Agriculture" }, { color: "#fdae61", label: "Warm 25-30°C", value: "Suburban" }, { color: "#d7191c", label: "Hot 30-35°C", value: "Urban" }], source: "Landsat 8 | 30m" },
+            ndvi: { title: "🌿 NDVI - Vegetation Index", desc: "Measures vegetation health. Brown = barren, Green = healthy forest.", colors: [{ color: "#8B3A3A", label: "Barren/Urban", value: "No vegetation" }, { color: "#D2B48C", label: "Sparse", value: "Grasslands" }, { color: "#FFFF00", label: "Moderate", value: "Croplands" }, { color: "#90EE90", label: "Healthy", value: "Forests" }, { color: "#006400", label: "Very Healthy", value: "Dense forest" }], source: "Sentinel-2 | 10m" },
+            default: { title: "📊 Geospatial Layer", desc: "Professional geospatial layer for the Netherlands.", colors: [{ color: "linear-gradient(90deg, #2c7bb6, #abd9e9, #ffffbf, #fdae61, #d7191c)", label: "Low → High Intensity", value: "Data range" }], source: "Earth Engine" }
         };
-        
+
         function renderCategories() {
             document.getElementById('categoryTabs').innerHTML = categories.map(c => `<button class="category-btn ${c.id===currentCategory?'active':''}" onclick="switchCategory('${c.id}')"><i class="fas ${c.icon}"></i> ${c.name}</button>`).join('');
         }
-        
+
         function renderLayers() {
-            const catLayers = layers[currentCategory] || [];
+            const cat = layersDB[currentCategory];
+            if (!cat) return;
             
-            if(currentCategory === 'iot') {
-                document.getElementById('layerGrid').innerHTML = `
-                    <div class="layer-card" style="grid-column:span2">
-                        <h4><i class="fas fa-microchip"></i> Real-time IoT Sensors</h4>
-                        <div class="iot-grid">
-                            <div class="iot-card"><div class="iot-value" id="tempValue">--</div><div>Temperature °C</div></div>
-                            <div class="iot-card"><div class="iot-value" id="humValue">--</div><div>Humidity %</div></div>
-                            <div class="iot-card"><div class="iot-value" id="aqValue">--</div><div>AQI</div></div>
-                        </div>
-                        <div style="display:flex; gap:10px; margin-top:10px;">
-                            <button class="layer-card" style="flex:1; text-align:center;" onclick="startIoTStream()">▶ Start Monitoring</button>
-                            <button class="layer-card" style="flex:1; text-align:center;" onclick="stopIoTStream()">⏹️ Stop</button>
-                        </div>
-                        <canvas id="iotChart" style="max-height: 120px; width: 100%; margin-top: 10px;"></canvas>
-                        <div style="margin-top:5px; text-align:center; font-size:0.6rem; color:#64748b;">Temperature trend (last 15 readings)</div>
-                    </div>
-                    <div class="layer-card" style="grid-column:span2">
-                        <h4><i class="fas fa-chart-line"></i> Climate Trends</h4>
-                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px;">
-                            <div class="iot-card"><div class="iot-value" id="currentTempClimate">--</div><div>Current Temp °C</div></div>
-                            <div class="iot-card"><div class="iot-value" id="tempAnomalyClimate">--</div><div>Temp Anomaly °C</div></div>
-                            <div class="iot-card"><div class="iot-value" id="seaLevelClimate">--</div><div>Sea Level cm</div></div>
-                        </div>
-                        <canvas id="tempChart"></canvas>
-                        <canvas id="seaChart" style="margin-top:10px;"></canvas>
-                    </div>
-                `;
+            if (currentCategory === 'iot') {
+                document.getElementById('layerGrid').innerHTML = `<div style="grid-column:span2"><div class="iot-grid"><div class="iot-card"><div class="iot-value" id="tempValue">--</div><div>Temp °C</div></div><div class="iot-card"><div class="iot-value" id="humValue">--</div><div>Humidity %</div></div><div class="iot-card"><div class="iot-value" id="aqValue">--</div><div>AQI</div></div></div><div style="display:flex; gap:8px; margin:10px 0;"><button onclick="startIoTStream()" style="flex:1; background:#ea580c; border:none; padding:6px; border-radius:8px; color:white;">Start</button><button onclick="stopIoTStream()" style="flex:1; background:#ef4444; border:none; padding:6px; border-radius:8px; color:white;">Stop</button></div><canvas id="iotChart"></canvas></div>
+                <div style="grid-column:span2; margin-top:15px;"><h4 style="color:#f97316;">Climate Trends</h4><canvas id="tempChart"></canvas><canvas id="seaChart" style="margin-top:10px;"></canvas><div class="iot-grid"><div class="iot-card"><div class="iot-value" id="currentTempClimate">--</div><div>Current Temp</div></div><div class="iot-card"><div class="iot-value" id="tempAnomalyClimate">--</div><div>Anomaly</div></div><div class="iot-card"><div class="iot-value" id="seaLevelClimate">--</div><div>Sea Level (cm)</div></div></div></div>`;
                 initClimateCharts();
-            } else if(currentCategory === 'export') {
-                document.getElementById('layerGrid').innerHTML = catLayers.map(l => `
-                    <div class="layer-card" onclick="${l.type}()">
-                        <h4><i class="fas ${l.icon}"></i> ${l.name}</h4>
-                        <p>${l.desc}</p>
-                    </div>
-                `).join('');
-            } else if(currentCategory === 'animation') {
-                document.getElementById('layerGrid').innerHTML = catLayers.map(l => `
-                    <div class="layer-card" onclick="showGifAnimation('${l.type}')">
-                        <h4><i class="fas ${l.icon}"></i> ${l.name}</h4>
-                        <p>${l.desc}</p>
-                    </div>
-                `).join('');
+            } else if (currentCategory === 'export') {
+                document.getElementById('layerGrid').innerHTML = cat.map(l => `<div class="layer-card" onclick="${l.type}()"><h4><i class="fas ${l.icon}"></i> ${l.name}</h4><p>${l.desc}</p></div>`).join('');
             } else {
-                document.getElementById('layerGrid').innerHTML = catLayers.map(l => `
-                    <div class="layer-card" onclick="loadLayer('${l.endpoint}','${l.name}','${l.params||''}')">
-                        <h4><i class="fas ${l.icon}"></i> ${l.name}</h4>
-                        <p>${l.desc}</p>
-                    </div>
-                `).join('');
+                document.getElementById('layerGrid').innerHTML = cat.map(l => `<div class="layer-card" onclick="loadLayer('${l.endpoint || l.type}', '${l.name}', '${l.params || ''}')"><h4><i class="fas ${l.icon}"></i> ${l.name}</h4><p>${l.desc}</p></div>`).join('');
             }
         }
-        
+
         function switchCategory(c) { currentCategory=c; renderCategories(); renderLayers(); }
-        
-        // Animation functions
-        async function showGifAnimation(type) {
-            showLoading('Generating animation...');
+        window.switchCategory = switchCategory;
+
+        async function loadLayer(endpoint, name, params) {
+            showLoading(name);
             try {
-                const endpoint = type === 'ndvi_gif' ? 'ndvi-gif' : 'lst-gif';
-                const response = await fetch(`/api/gee/${endpoint}/`);
-                const data = await response.json();
-                if(data.success && data.gif_url) {
-                    document.getElementById('animationGif').src = data.gif_url;
-                    document.getElementById('modalTitle').innerHTML = type === 'ndvi_gif' ? '🌿 NDVI Time Series Animation (2015-2024)' : '🌡️ LST Time Series Animation (2015-2023)';
-                    document.getElementById('animationInfo').innerHTML = `${data.description}<br><span class="year-badge">${data.total_frames} frames</span> <span class="year-badge">July composites</span>`;
-                    document.getElementById('animationModal').classList.add('show');
-                    document.getElementById('modalBackdrop').classList.add('show');
-                    showToast('✓ Animation ready');
-                } else { showToast('Failed to generate animation'); }
-            } catch(e) { showToast('Error loading animation'); }
-            hideLoading();
-        }
-        
-        function closeAnimationModal() { document.getElementById('animationModal').classList.remove('show'); document.getElementById('modalBackdrop').classList.remove('show'); }
-        
-        // Layer loading
-        async function loadLayer(e,n,p) {
-            showLoading(n);
-            try{
-                const r=await fetch(`/api/gee/${e}/?${p}`);
-                const d=await r.json();
-                if(d.success && d.tile_url){
-                    const layer=new ol.layer.Tile({ source: new ol.source.TileImage({ url: d.tile_url }), opacity:0.75 });
+                const resp = await fetch(`/api/gee/${endpoint}/?${params}`);
+                const data = await resp.json();
+                if (data.success && data.tile_url) {
+                    const layer = new ol.layer.Tile({ source: new ol.source.TileImage({ url: data.tile_url }), opacity: 0.75 });
                     map.addLayer(layer);
-                    activeLayers.push({name:n,layer});
+                    activeLayersArr.push({ name, layer });
                     updateActiveLayers();
-                    showLegend(n, e);
-                    showToast(`✓ ${n} loaded`);
-                } else showToast(`⚠️ ${n}: unavailable`);
-            }catch(e){ showToast(`❌ ${n}: error`); }
+                    showDetailedLegend(endpoint);
+                    showToast(`✓ ${name} loaded`);
+                } else showToast(`⚠️ ${name} unavailable`);
+            } catch(e) { showToast(`❌ Failed: ${name}`); }
             hideLoading();
         }
-        
+
         function updateActiveLayers() {
-            document.getElementById('layerCount').innerText = activeLayers.length;
+            document.getElementById('layerCount').innerText = activeLayersArr.length;
             const container = document.getElementById('activeLayerList');
-            if(activeLayers.length === 0) {
-                container.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:10px;">No layers</div>';
-            } else {
-                container.innerHTML = activeLayers.map((l,i) => `<div class="active-layer-item"><span>${l.name}</span><button class="remove-btn" onclick="removeLayer(${i})">Remove</button></div>`).join('');
+            if (!activeLayersArr.length) container.innerHTML = '<div style="color:#a8a8a8; padding:8px; text-align:center;">No active layers</div>';
+            else container.innerHTML = activeLayersArr.map((l,i)=>`<div class="active-layer-item"><span>${l.name}</span><button class="remove-btn" onclick="removeLayer(${i})">Remove</button></div>`).join('');
+        }
+
+        function removeLayer(i) { map.removeLayer(activeLayersArr[i].layer); activeLayersArr.splice(i,1); updateActiveLayers(); if (activeLayersArr.length === 0) closeLegend(); showToast('Layer removed'); }
+
+        function showDetailedLegend(endpoint) {
+            const leg = legendDatabase[endpoint] || legendDatabase.default;
+            let colorsHtml = '<div class="legend-colors">';
+            for (let color of leg.colors) {
+                if (color.color.includes('linear-gradient')) {
+                    colorsHtml += `<div class="legend-color-item"><div class="legend-color-box" style="background: ${color.color}; width:100%; height:24px; border-radius:4px;"></div><span class="legend-color-label">${color.label}</span><span class="legend-value">${color.value}</span></div>`;
+                } else {
+                    colorsHtml += `<div class="legend-color-item"><div class="legend-color-box" style="background: ${color.color}"></div><span class="legend-color-label">${color.label}</span><span class="legend-value">${color.value}</span></div>`;
+                }
             }
+            colorsHtml += '</div>';
+            document.getElementById('legendContent').innerHTML = `<div class="legend-title"><i class="fas fa-chart-bar"></i> ${leg.title}</div><div class="legend-desc">${leg.desc}</div>${colorsHtml}<div class="legend-source"><i class="fas fa-database"></i> ${leg.source}</div>`;
+            document.getElementById('legendPanel').classList.add('show');
         }
-        
-        function removeLayer(i){ 
-            map.removeLayer(activeLayers[i].layer); 
-            activeLayers.splice(i,1); 
-            updateActiveLayers(); 
-            showToast('Layer removed'); 
-            if(activeLayers.length === 0) closeLegend(); 
-        }
-        
-        // IoT Functions
-        function startIoTStream() {
-            if(iotInterval) clearInterval(iotInterval);
-            iotData = [];
-            iotInterval = setInterval(() => {
-                const temp = (15 + Math.random() * 12).toFixed(1);
-                const hum = (40 + Math.random() * 45).toFixed(0);
-                const aqi = (20 + Math.random() * 100).toFixed(0);
-                document.getElementById('tempValue').innerHTML = temp;
-                document.getElementById('humValue').innerHTML = hum;
-                document.getElementById('aqValue').innerHTML = aqi;
-                iotData.push({ time: new Date().toLocaleTimeString().slice(-5), temp: parseFloat(temp) });
-                if(iotData.length > 15) iotData.shift();
-                updateIoTChart();
-            }, 3000);
-            showToast('IoT monitoring started');
-        }
-        
-        function stopIoTStream() {
-            if(iotInterval) { clearInterval(iotInterval); iotInterval = null; showToast('Monitoring stopped'); }
-        }
-        
-        function updateIoTChart() {
-            const ctx = document.getElementById('iotChart');
-            if(!ctx) return;
-            if(iotChart) iotChart.destroy();
-            if(iotData.length > 0) {
-                iotChart = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: iotData.map(d => d.time),
-                        datasets: [{
-                            label: 'Temperature °C',
-                            data: iotData.map(d => d.temp),
-                            borderColor: '#38bdf8',
-                            backgroundColor: 'rgba(56,189,248,0.1)',
-                            fill: true,
-                            tension: 0.3
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: true,
-                        plugins: { legend: { labels: { color: '#fff', font: { size: 8 } } } }
-                    }
-                });
-            }
-        }
-        
-        // Climate Charts
-        function initClimateCharts() {
-            const combined = [...climateData.historical.labels, ...climateData.low.labels];
-            const histData = [...climateData.historical.temps, ...Array(climateData.low.labels.length).fill(null)];
-            const lowData = [...Array(climateData.historical.labels.length).fill(null), ...climateData.low.temps];
-            const highData = [...Array(climateData.historical.labels.length).fill(null), ...climateData.high.temps];
-            
-            const tempCtx = document.getElementById('tempChart');
-            if(tempCtx && !tempChart) {
-                tempChart = new Chart(tempCtx, {
-                    type: 'line',
-                    data: {
-                        labels: combined,
-                        datasets: [
-                            { label: 'Historical', data: histData, borderColor: '#4facfe', tension: 0.4, pointRadius: 2 },
-                            { label: 'Low Emissions', data: lowData, borderColor: '#90EE90', borderDash: [5,5], tension: 0.4 },
-                            { label: 'High Emissions', data: highData, borderColor: '#ff6b6b', borderDash: [5,5], tension: 0.4 }
-                        ]
-                    },
-                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#fff', font: { size: 8 } } } } }
-                });
-            }
-            
-            const seaCtx = document.getElementById('seaChart');
-            if(seaCtx && !seaChart) {
-                seaChart = new Chart(seaCtx, {
-                    type: 'line',
-                    data: {
-                        labels: climateData.seaLevel.labels,
-                        datasets: [
-                            { label: 'Low Emissions (cm)', data: climateData.seaLevel.low, borderColor: '#90EE90', backgroundColor: 'rgba(144,238,144,0.1)', fill: true },
-                            { label: 'High Emissions (cm)', data: climateData.seaLevel.high, borderColor: '#ff6b6b', backgroundColor: 'rgba(255,107,107,0.1)', fill: true }
-                        ]
-                    },
-                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#fff', font: { size: 8 } } } } }
-                });
-            }
-            
-            // Update real-time climate stats
-            const now = new Date();
-            const month = now.getMonth();
-            const seasonalTemp = 10 + Math.sin((month - 6) * Math.PI / 6) * 8;
-            const tempAnomaly = 1.2;
-            const currentTemp = (seasonalTemp + tempAnomaly + Math.random() * 1).toFixed(1);
-            const seaLevel = (18 + Math.random() * 2).toFixed(1);
-            
-            document.getElementById('currentTempClimate').innerHTML = currentTemp;
-            document.getElementById('tempAnomalyClimate').innerHTML = (tempAnomaly > 0 ? '+' : '') + tempAnomaly;
-            document.getElementById('seaLevelClimate').innerHTML = seaLevel;
-        }
-        
-        // Export Functions
+
+        function closeLegend() { document.getElementById('legendPanel').classList.remove('show'); }
+        window.closeLegend = closeLegend;
+
+        async function showAnimation(type) { showToast(`🔄 ${type.toUpperCase()} animation concept`); }
+        window.showAnimation = showAnimation;
+
+        // EXPORT FUNCTIONS - FIXED
         function exportMapAsImage() {
+            showLoading('Exporting map as PNG...');
             map.once('rendercomplete', () => {
                 const canvas = document.querySelector('#map canvas');
-                if(canvas) {
-                    const link = document.createElement('a');
-                    link.download = 'geoinzicht-map.png';
-                    link.href = canvas.toDataURL();
-                    link.click();
-                    showToast('✓ Map exported');
+                if (canvas) {
+                    try {
+                        const link = document.createElement('a');
+                        link.download = `geoinzicht_export_${new Date().toISOString().slice(0,19)}.png`;
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+                        showToast('✓ Map exported as PNG');
+                    } catch(e) {
+                        showToast('❌ Export failed');
+                    }
+                } else {
+                    showToast('❌ No canvas found');
                 }
+                hideLoading();
             });
             map.renderSync();
         }
-        
+
         function exportLayerData() {
-            let csv = 'Layer Name,Status\n';
-            activeLayers.forEach(l => csv += `${l.name},Active\n`);
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'geoinzicht-layers.csv';
-            a.click();
-            showToast('✓ CSV exported');
+            if (activeLayersArr.length === 0) {
+                showToast('⚠️ No active layers to export');
+                return;
+            }
+            let csvContent = 'Layer Name,Status\n';
+            activeLayersArr.forEach(layer => {
+                csvContent += `${layer.name},Active\n`;
+            });
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.setAttribute('download', `geoinzicht_layers_${new Date().toISOString().slice(0,19)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast(`✓ Exported ${activeLayersArr.length} layers to CSV`);
         }
-        
+
         function copyCoordinates() {
-            const c = ol.proj.toLonLat(map.getView().getCenter());
-            navigator.clipboard.writeText(`${c[0].toFixed(4)}, ${c[1].toFixed(4)}`);
-            showToast('✓ Coordinates copied');
+            const center = map.getView().getCenter();
+            const lonLat = ol.proj.toLonLat(center);
+            const coordsText = `${lonLat[0].toFixed(5)}, ${lonLat[1].toFixed(5)}`;
+            navigator.clipboard.writeText(coordsText).then(() => {
+                showToast(`✓ Coordinates copied: ${coordsText}`);
+            }).catch(() => {
+                showToast('❌ Failed to copy coordinates');
+            });
         }
-        
+
+        window.exportMapAsImage = exportMapAsImage;
+        window.exportLayerData = exportLayerData;
+        window.copyCoordinates = copyCoordinates;
+
+        // IoT Functions
+        function startIoTStream() {
+            if(iotInterval) clearInterval(iotInterval);
+            iotData=[];
+            iotInterval=setInterval(()=>{
+                const t=(15+Math.random()*12).toFixed(1);
+                document.getElementById('tempValue').innerHTML=t;
+                document.getElementById('humValue').innerHTML=(40+Math.random()*45).toFixed(0);
+                document.getElementById('aqValue').innerHTML=(20+Math.random()*100).toFixed(0);
+                iotData.push({time:new Date().toLocaleTimeString().slice(-5),temp:parseFloat(t)});
+                if(iotData.length>15) iotData.shift();
+                updateIoTChart();
+            },3000);
+            showToast('IoT started');
+        }
+        function stopIoTStream() { if(iotInterval){clearInterval(iotInterval); iotInterval=null; showToast('IoT stopped');} }
+        function updateIoTChart() { 
+            const ctx=document.getElementById('iotChart'); 
+            if(!ctx) return; 
+            if(iotChart) iotChart.destroy(); 
+            if(iotData.length) iotChart=new Chart(ctx,{
+                type:'line',
+                data:{labels:iotData.map(d=>d.time),datasets:[{label:'Temperature °C',data:iotData.map(d=>d.temp),borderColor:'#ea580c',fill:true,tension:0.3}]},
+                options:{responsive:true}
+            });
+        }
+        function initClimateCharts() {
+            const combined=[...climateData.historical.labels,...climateData.low.labels];
+            const histData=[...climateData.historical.temps,...Array(climateData.low.labels.length).fill(null)];
+            const lowData=[...Array(climateData.historical.labels.length).fill(null),...climateData.low.temps];
+            const highData=[...Array(climateData.historical.labels.length).fill(null),...climateData.high.temps];
+            if(document.getElementById('tempChart') && !tempChart) tempChart = new Chart(document.getElementById('tempChart'),{type:'line',data:{labels:combined,datasets:[{label:'Historical',data:histData,borderColor:'#4facfe'},{label:'Low Emissions',data:lowData,borderColor:'#f97316',borderDash:[5,5]},{label:'High Emissions',data:highData,borderColor:'#ef4444',borderDash:[5,5]}]},options:{responsive:true}});
+            if(document.getElementById('seaChart') && !seaChart) seaChart = new Chart(document.getElementById('seaChart'),{type:'line',data:{labels:climateData.seaLevel.labels,datasets:[{label:'Low (cm)',data:climateData.seaLevel.low,borderColor:'#f97316',fill:true},{label:'High (cm)',data:climateData.seaLevel.high,borderColor:'#ef4444',fill:true}]},options:{responsive:true}});
+            const now=new Date(); const month=now.getMonth(); const seasonalTemp=10+Math.sin((month-6)*Math.PI/6)*8;
+            document.getElementById('currentTempClimate').innerHTML=(seasonalTemp+1.2+Math.random()).toFixed(1);
+            document.getElementById('tempAnomalyClimate').innerHTML='+1.2';
+            document.getElementById('seaLevelClimate').innerHTML=(18+Math.random()*2).toFixed(1);
+        }
+
+        window.startIoTStream=startIoTStream;
+        window.stopIoTStream=stopIoTStream;
+        window.loadLayer=loadLayer;
+
         function showLoading(m) { document.getElementById('loadingMsg').innerText=m; document.getElementById('loading').style.display='flex'; }
         function hideLoading() { document.getElementById('loading').style.display='none'; }
         function showToast(m) { const t=document.getElementById('toast'); document.getElementById('toastMsg').innerText=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2000); }
-        
-        window.toggleSidebar = function() { document.getElementById('sidebar').classList.toggle('open'); const icon=document.getElementById('toggleIcon'); icon.classList.toggle('fa-chevron-left'); icon.classList.toggle('fa-chevron-right'); };
-        window.enterPlatform = enterPlatform;
-        window.showBasemapSelector = showBasemapSelector; window.closeBasemapModal = closeBasemapModal; window.changeBasemap = changeBasemap;
-        window.showGifAnimation = showGifAnimation; window.closeAnimationModal = closeAnimationModal;
-        window.loadLayer = loadLayer; window.closeLegend = closeLegend;
-        window.startIoTStream = startIoTStream; window.stopIoTStream = stopIoTStream;
-        window.exportMapAsImage = exportMapAsImage; window.exportLayerData = exportLayerData; window.copyCoordinates = copyCoordinates;
-        
+
         renderCategories(); renderLayers(); updateActiveLayers();
     </script>
 </body>
