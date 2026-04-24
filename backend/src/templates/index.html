@@ -19,21 +19,79 @@
             position: relative;
             z-index: 10;
             min-height: 100vh;
-            background: linear-gradient(135deg, rgba(26,26,26,0.96) 0%, rgba(40,30,20,0.92) 100%);
-            backdrop-filter: blur(8px);
+            background: linear-gradient(135deg, rgba(26,26,26,0.94) 0%, rgba(40,30,20,0.9) 100%);
+            backdrop-filter: blur(4px);
             overflow-y: auto;
             padding: 80px 20px 60px;
         }
         .landing-page.hidden { display: none; }
         .landing-container { max-width: 1400px; width: 100%; margin: 0 auto; }
-        .landing-header { text-align: center; margin-bottom: 50px; }
-        .landing-icon { width: 90px; height: 90px; background: linear-gradient(135deg, #ea580c, #c2410c); border-radius: 28px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; animation: float 3s ease-in-out infinite; }
-        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .landing-icon i { font-size: 45px; color: white; }
-        .landing-title { font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 800; background: linear-gradient(135deg, #fff, #f97316, #fed7aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .landing-subtitle { font-size: 1rem; color: #d4d4d8; letter-spacing: 2px; margin-top: 10px; }
         
-        .description-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(234,88,12,0.2); border-radius: 20px; padding: 25px; margin-bottom: 40px; }
+        /* Hero Section with Full Width Image */
+        .hero-full {
+            margin-bottom: 50px;
+        }
+        .hero-text {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .hero-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: float 3s ease-in-out infinite;
+            box-shadow: 0 4px 15px rgba(234,88,12,0.4);
+        }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .hero-icon i { font-size: 45px; color: white; }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #f97316, #fed7aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        .hero-tagline { font-size: 1rem; color: #d4d4d8; margin-bottom: 10px; }
+        
+        .hero-image-full {
+            width: 100%;
+            margin: 20px 0;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border: 1px solid rgba(234,88,12,0.3);
+        }
+        .hero-image-full img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.3s;
+        }
+        .hero-image-full img:hover { transform: scale(1.02); }
+        .image-caption {
+            text-align: center;
+            padding: 12px;
+            background: rgba(0,0,0,0.5);
+            color: #a8a8a8;
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(234,88,12,0.2);
+        }
+        .image-caption i { color: #f97316; margin-right: 8px; }
+        
+        .description-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(234,88,12,0.2);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 40px;
+        }
         .description-box p { color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; margin-bottom: 12px; }
         .description-box i { color: #f97316; margin-right: 8px; width: 24px; }
         
@@ -85,8 +143,8 @@
         .layer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px; overflow-y: auto; max-height: 400px; }
         .layer-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(234,88,12,0.15); border-radius: 10px; padding: 10px; cursor: pointer; }
         .layer-card:hover { background: rgba(234,88,12,0.1); border-color: #ea580c; transform: translateY(-2px); }
-        .layer-card h4 { color: white; font-size: 0.7rem; display: flex; align-items: center; gap: 6px; }
-        .layer-card p { color: #a8a8a8; font-size: 0.55rem; margin-top: 4px; }
+        .layer-card h4 { color: white; font-size: 0.75rem; display: flex; align-items: center; gap: 6px; }
+        .layer-card p { color: #a8a8a8; font-size: 0.6rem; margin-top: 4px; }
         
         .active-layers { padding: 10px; border-top: 1px solid rgba(234,88,12,0.2); max-height: 140px; overflow-y: auto; }
         .active-layer-item { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; background: rgba(255,255,255,0.05); border-radius: 6px; margin-bottom: 4px; font-size: 0.6rem; }
@@ -123,7 +181,7 @@
             .sidebar.open { transform: translateY(0); }
             .toggle-btn { top: auto; bottom: 20px; right: 20px; transform: translateY(0); }
             .layer-grid { grid-template-columns: 1fr; }
-            .landing-title { font-size: 2rem; }
+            .hero-title { font-size: 2rem; }
             .legend-panel { width: 280px; bottom: 70px; left: 10px; }
         }
     </style>
@@ -135,10 +193,22 @@
     <!-- LANDING PAGE -->
     <div class="landing-page" id="landingPage">
         <div class="landing-container">
-            <div class="landing-header">
-                <div class="landing-icon"><i class="fas fa-cube"></i></div>
-                <h1 class="landing-title">GeoInzicht Pro</h1>
-                <p class="landing-subtitle">Advanced Geospatial Intelligence Platform for the Netherlands</p>
+            <!-- Hero Section with Full Width Image -->
+            <div class="hero-full">
+                <div class="hero-text">
+                    <div class="hero-icon"><i class="fas fa-cube"></i></div>
+                    <h1 class="hero-title">GeoInzicht Pro</h1>
+                    <p class="hero-tagline">Advanced Geospatial Intelligence Platform for the Netherlands</p>
+                </div>
+                
+                <!-- Full Width Amsterdam Road Network Image -->
+                <div class="hero-image-full">
+                    <img src="/static/images/amsterdam_roads.png" alt="Amsterdam Road Network" 
+                         onerror="this.src='https://images.unsplash.com/photo-1578328819058-b69f3a3b0f6b?q=80&w=2070'">
+                    <div class="image-caption">
+                        <i class="fas fa-map-marked-alt"></i> Amsterdam Road Network Visualization | High-resolution satellite-derived transportation infrastructure
+                    </div>
+                </div>
             </div>
             
             <div class="description-box">
@@ -358,20 +428,10 @@
         let iotInterval = null, iotChart = null, iotData = [], tempChart, seaChart;
         const climateData = { historical: { labels: ['1901','1950','2000','2023'], temps: [-0.8,-0.3,0.6,1.4] }, low: { labels: ['2030','2050','2070','2100'], temps: [1.2,1.7,1.9,2.1] }, high: { labels: ['2030','2050','2070','2100'], temps: [1.5,3.0,4.5,5.5] }, seaLevel: { labels: ['2030','2050','2070','2100'], low: [10,28,48,70], high: [15,45,88,180] } };
         
-        // Complete Standard Legends for All Layers
         const legendDatabase = {
-            lst: { title: "🌡️ Land Surface Temperature (LST)", desc: "Measures surface temperature using thermal infrared bands. Blue (cool) to Red (hot).", colors: ["🔵 #2c7bb6 10-15°C (Water bodies, forests)", "🔷 #abd9e9 15-20°C (Grasslands)", "🟡 #ffffbf 20-25°C (Agricultural land)", "🟠 #fdae61 25-30°C (Suburban areas)", "🔴 #d7191c 30-35°C (Urban centers)"], source: "Landsat 8 | 30m resolution" },
-            ndvi: { title: "🌿 NDVI - Vegetation Health Index", desc: "Normalized Difference Vegetation Index. Higher values = healthier vegetation.", colors: ["🟤 #8B3A3A -0.2-0.0 (Barren/Urban)", "🟤 #D2B48C 0.0-0.2 (Sparse)", "🟡 #FFFF00 0.2-0.4 (Moderate)", "🟢 #90EE90 0.4-0.6 (Healthy)", "🌲 #006400 0.6-0.9 (Dense forest)"], source: "Sentinel-2 | 10m resolution" },
-            lulc: { title: "🗺️ Land Use/Land Cover (LULC)", desc: "Classification of land surface into different types.", colors: ["🌲 #006400 Forests", "🌿 #8B4513 Shrubland", "🍃 #90EE90 Grassland", "🌾 #F5DEB3 Cropland", "🏙️ #FF0000 Built-up", "💧 #0000FF Water"], source: "ESA WorldCover | 10m resolution" },
-            elevation: { title: "⛰️ Digital Elevation Model (DEM)", desc: "Elevation above sea level. Green (low) to White (high).", colors: ["🟢 #006400 0-50m (Lowlands)", "🟢 #90EE90 50-100m", "🟡 #FFFF00 100-150m", "🟤 #D2B48C 150-200m", "🟤 #8B4513 200-250m", "⬜ #FFFFFF 250-322m (Hills)"], source: "SRTM | 30m resolution" },
-            slope: { title: "📐 Slope Map", desc: "Terrain steepness in degrees. Blue (flat) to Red (very steep).", colors: ["🔵 #4575b4 0-5° Flat", "🔷 #91bfdb 5-10° Gentle", "🟡 #ffffbf 10-15° Moderate", "🟠 #fc8d59 15-20° Steep", "🔴 #d73027 20-30° Very Steep"], source: "Derived from SRTM DEM" },
-            nightlights: { title: "🌙 Nighttime Lights (VIIRS)", desc: "Artificial light intensity at night. Brighter = higher urbanization.", colors: ["⬛ #000000 No lights (Dark rural)", "🟣 #1a0a2e Very low (Sparse rural)", "🟣 #7b2d8e Medium (Towns)", "🟡 #ffcc33 High (Cities)", "⬜ #ffffff Extreme (Metro cores)"], source: "VIIRS DNB | 500m resolution" },
-            population: { title: "👥 Population Density", desc: "People per square kilometer. Dark red = major urban centers.", colors: ["🟡 #ffffcc 0-200 (Rural)", "🟢 #a1dab4 200-500", "🔵 #41b6c4 500-1000", "🔵 #2c7fb8 1000-2000", "🟣 #253494 2000-5000", "🔴 #800026 5000+ (City cores)"], source: "WorldPop | 100m resolution" },
-            roads: { title: "🛣️ Road Network", desc: "Major roads and highways detected via Sentinel-1 SAR.", colors: ["🔴 #FF6B6B Road corridors (Highways, main roads)"], source: "Sentinel-1 SAR | 10m resolution" },
-            railways: { title: "🚂 Railway Network", desc: "Train lines and rail corridors identified via VIIRS.", colors: ["🟤 #8B4513 Rail corridors (Train lines, high-speed rail)"], source: "VIIRS + Land Cover" },
-            water: { title: "💧 Water Bodies", desc: "Permanent and seasonal water bodies.", colors: ["💙 #0000ff Water bodies", "⬜ #ffffff No water"], source: "JRC Global Surface Water" },
-            coastline: { title: "🏖️ Coastline", desc: "Dutch coastline and water boundaries.", colors: ["💙 #00BFFF Coastline (North Sea coast)"], source: "JRC Global Surface Water" },
-            default: { title: "📊 Geospatial Layer", desc: "Professional geospatial layer for the Netherlands.", colors: ["Low → High Intensity"], source: "Earth Engine" }
+            lst: { title: "🌡️ Land Surface Temperature", desc: "Blue (cool) to Red (hot) - 10°C to 35°C", colors: ["🔵 #2c7bb6 10-15°C", "🔷 #abd9e9 15-20°C", "🟡 #ffffbf 20-25°C", "🟠 #fdae61 25-30°C", "🔴 #d7191c 30-35°C"], source: "Landsat 8" },
+            ndvi: { title: "🌿 NDVI Vegetation", desc: "Brown (barren) to Green (dense forest)", colors: ["🟤 #8B3A3A Barren", "🟤 #D2B48C Sparse", "🟡 #FFFF00 Moderate", "🟢 #90EE90 Healthy", "🌲 #006400 Dense"], source: "Sentinel-2" },
+            default: { title: "📊 Geospatial Layer", desc: "Professional geospatial layer", colors: ["Low → High Intensity"], source: "Earth Engine" }
         };
         
         function renderCategories() {
