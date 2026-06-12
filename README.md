@@ -39,7 +39,7 @@
 - **Urban Density** - Population-based density mapping
 
 ### 🇳🇱 Dutch Geo-standards
-- **INSPIRE Compliant** - EU spatial data infrastructure
+- **SDI** - EU spatial data infrastructure
 - **BAG Proxy** - Building footprints
 - **AHN-like DEM** - Elevation modeling
 - **TOP10NL Integration** - Topographic mapping
