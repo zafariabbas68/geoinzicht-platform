@@ -7,7 +7,7 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![OpenLayers](https://img.shields.io/badge/OpenLayers-9.2.4-blue.svg)](https://openlayers.org)
 
-**Professional Geospatial Intelligence Platform** with Google Earth Engine integration, real-time IoT streaming, INSPIRE compliance, and advanced GIS analytics.
+**Professional Geospatial Intelligence Platform** with Google Earth Engine integration, real-time IoT streaming and advanced GIS analytics.
 
 ## ✨ Features
 
