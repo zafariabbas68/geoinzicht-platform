@@ -1,7 +1,4 @@
-"""
-Professional Django settings for GeoInzicht Platform
-Master's level configuration with security, performance, and scalability
-"""
+
 import os
 import sys
 from pathlib import Path
